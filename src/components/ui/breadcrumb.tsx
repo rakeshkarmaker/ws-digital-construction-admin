@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Slot } from 'radix-ui'
+import { SafeSlot } from '@/lib/safe-slot'
 
 import { cn } from '@/lib/utils'
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
@@ -29,7 +29,7 @@ function BreadcrumbLink({
 }: React.ComponentProps<'a'> & {
     asChild?: boolean
 }) {
-    const Comp = asChild ? Slot.Root : 'a'
+    const Comp = asChild ? SafeSlot : 'a'
 
     return <Comp data-slot="breadcrumb-link" className={cn('transition-colors hover:text-foreground', className)} {...props} />
 }

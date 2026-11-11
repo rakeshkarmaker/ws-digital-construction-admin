@@ -22,6 +22,7 @@ export interface UserManagementUIProps {
     onResetSearch: () => void
     onToggleStatus: (id: number) => void
     onDeleteUser: (id: number) => void
+    isLoading?: boolean
 }
 
 export function UserManagementUI({
@@ -36,6 +37,7 @@ export function UserManagementUI({
     onResetSearch,
     onToggleStatus,
     onDeleteUser,
+    isLoading = false,
 }: UserManagementUIProps) {
     const [viewingUser, setViewingUser] = useState<User | null>(null)
 
@@ -172,6 +174,7 @@ export function UserManagementUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={users}
                 total={totalUsers}

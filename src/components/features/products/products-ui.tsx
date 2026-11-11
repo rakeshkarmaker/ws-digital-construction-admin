@@ -32,6 +32,7 @@ export interface ProductsUIProps {
     onResetSearch: () => void
     onSaveProduct: (id: number | null, values: z.infer<typeof productSchema>) => void
     onDeleteProduct: (id: number) => void
+    isLoading?: boolean
 }
 
 export function ProductsUI({
@@ -46,6 +47,7 @@ export function ProductsUI({
     onResetSearch,
     onSaveProduct,
     onDeleteProduct,
+    isLoading = false,
 }: ProductsUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
     const [viewingProduct, setViewingProduct] = useState<Product | null>(null)
@@ -214,6 +216,7 @@ export function ProductsUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={products}
                 total={totalProducts}

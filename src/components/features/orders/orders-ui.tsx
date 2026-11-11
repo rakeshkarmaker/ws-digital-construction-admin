@@ -32,6 +32,7 @@ export interface OrdersUIProps {
     onResetSearch: () => void
     onSaveOrder: (id: number | null, values: z.infer<typeof orderSchema>) => void
     onDeleteOrder: (id: number) => void
+    isLoading?: boolean
 }
 
 export function OrdersUI({
@@ -46,6 +47,7 @@ export function OrdersUI({
     onResetSearch,
     onSaveOrder,
     onDeleteOrder,
+    isLoading = false,
 }: OrdersUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
     const [viewingOrder, setViewingOrder] = useState<Order | null>(null)
@@ -221,6 +223,7 @@ export function OrdersUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={orders}
                 total={totalOrders}

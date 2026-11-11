@@ -2,6 +2,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import 'skullet/styles.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -186,6 +187,10 @@
     --glow-primary-value: 0 0 15px -3px var(--primary);
     --glow-destructive-value: 0 0 15px -3px var(--destructive);
     --glow-success-value: 0 0 15px -3px var(--success);
+
+    /* Skullet smart loading tokens */
+    --skullet-base: #e2e8f0;
+    --skullet-highlight: #f8fafc;
 }
 
 .dark {
@@ -272,6 +277,10 @@
     --glow-primary-value: 0 0 20px -3px var(--primary);
     --glow-destructive-value: 0 0 20px -3px var(--destructive);
     --glow-success-value: 0 0 20px -3px var(--success);
+
+    /* Skullet smart loading tokens for dark mode */
+    --skullet-base: #334155;
+    --skullet-highlight: #475569;
 }
 
 @layer base {

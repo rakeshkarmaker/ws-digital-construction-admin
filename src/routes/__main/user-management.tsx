@@ -17,7 +17,6 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/__main/user-management')({
     validateSearch: searchSchema,
-    loader: () => userApi.list(),
     component: RouteComponent,
 })
 
@@ -26,14 +25,12 @@ function RouteComponent() {
     // 1. DATA FETCHING & STATE MANAGEMENT (The "Container" responsibilities)
     // ----------------------------------------------------------------------
     const queryClient = useQueryClient()
-    const initialData = Route.useLoaderData()
 
-    const { data: response } = useQuery({
+    const { data: response, isLoading, isFetching } = useQuery({
         queryKey: ['users'],
         queryFn: () => userApi.list(),
-        initialData,
     })
-    const users = response.data
+    const users = response?.data ?? []
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
 
@@ -104,6 +101,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onToggleStatus={handleToggleStatus}
             onDeleteUser={handleDeleteUser}
+            isLoading={isLoading || isFetching}
         />
     )
 }

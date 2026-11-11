@@ -16,21 +16,18 @@ const searchSchema = z.object({
 })
 
 export const Route = createFileRoute('/__main/inventory')({
-    loader: () => inventoryApi.list(),
     component: RouteComponent,
     validateSearch: searchSchema,
 })
 
 function RouteComponent() {
     const queryClient = useQueryClient()
-    const initialData = Route.useLoaderData()
 
-    const { data: response } = useQuery({
+    const { data: response, isLoading, isFetching } = useQuery({
         queryKey: ['inventory'],
         queryFn: () => inventoryApi.list(),
-        initialData,
     })
-    const inventory = response.data
+    const inventory = response?.data ?? []
 
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
@@ -87,6 +84,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onRestock={handleRestock}
             onExport={handleExport}
+            isLoading={isLoading || isFetching}
         />
     )
 }

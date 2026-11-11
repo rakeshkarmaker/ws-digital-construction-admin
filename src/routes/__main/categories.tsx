@@ -15,21 +15,18 @@ const searchSchema = z.object({
 })
 
 export const Route = createFileRoute('/__main/categories')({
-    loader: () => categoryApi.list(),
     component: RouteComponent,
     validateSearch: searchSchema,
 })
 
 function RouteComponent() {
     const queryClient = useQueryClient()
-    const initialData = Route.useLoaderData()
 
-    const { data: response } = useQuery({
+    const { data: response, isLoading, isFetching } = useQuery({
         queryKey: ['categories'],
         queryFn: () => categoryApi.list(),
-        initialData,
     })
-    const categories = response.data
+    const categories = response?.data ?? []
 
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
@@ -82,6 +79,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onSaveCategory={handleSaveCategory}
             onDeleteCategory={handleDeleteCategory}
+            isLoading={isLoading || isFetching}
         />
     )
 }

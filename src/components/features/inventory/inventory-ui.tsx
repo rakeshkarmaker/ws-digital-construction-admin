@@ -20,6 +20,7 @@ export interface InventoryUIProps {
     onResetSearch: () => void
     onRestock: (id: number) => void
     onExport: () => void
+    isLoading?: boolean
 }
 
 export function InventoryUI({
@@ -34,6 +35,7 @@ export function InventoryUI({
     onResetSearch,
     onRestock,
     onExport,
+    isLoading = false,
 }: InventoryUIProps) {
     const filterOptions: FilterOption[] = useMemo(
         () => [
@@ -172,6 +174,7 @@ export function InventoryUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={inventory}
                 total={totalInventory}

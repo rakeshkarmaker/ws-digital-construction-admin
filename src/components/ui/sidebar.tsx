@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
+import { SafeSlot } from '@/lib/safe-slot'
 
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
@@ -356,7 +356,7 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function SidebarGroupLabel({ className, asChild = false, ...props }: React.ComponentProps<'div'> & { asChild?: boolean }) {
-    const Comp = asChild ? Slot.Root : 'div'
+    const Comp = asChild ? SafeSlot : 'div'
 
     return (
         <Comp
@@ -372,7 +372,7 @@ function SidebarGroupLabel({ className, asChild = false, ...props }: React.Compo
 }
 
 function SidebarGroupAction({ className, asChild = false, ...props }: React.ComponentProps<'button'> & { asChild?: boolean }) {
-    const Comp = asChild ? Slot.Root : 'button'
+    const Comp = asChild ? SafeSlot : 'button'
 
     return (
         <Comp
@@ -434,7 +434,7 @@ function SidebarMenuButton({
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
-    const Comp = asChild ? Slot.Root : 'button'
+    const Comp = asChild ? SafeSlot : 'button'
     const { isMobile, state } = useSidebar()
 
     const button = (
@@ -475,7 +475,7 @@ function SidebarMenuAction({
     asChild?: boolean
     showOnHover?: boolean
 }) {
-    const Comp = asChild ? Slot.Root : 'button'
+    const Comp = asChild ? SafeSlot : 'button'
 
     return (
         <Comp
@@ -575,7 +575,7 @@ function SidebarMenuSubButton({
     size?: 'sm' | 'md'
     isActive?: boolean
 }) {
-    const Comp = asChild ? Slot.Root : 'a'
+    const Comp = asChild ? SafeSlot : 'a'
 
     return (
         <Comp

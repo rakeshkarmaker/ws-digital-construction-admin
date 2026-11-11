@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { paymentApi } from '@/api/payments'
 import { PaymentsUI } from '@/components/features/payments'
 import { useSearchParams } from '@/hooks/use-search-params'
+import { useQuery } from '@tanstack/react-query'
 import * as z from 'zod'
 
 const searchSchema = z.object({
@@ -12,13 +13,17 @@ const searchSchema = z.object({
 })
 
 export const Route = createFileRoute('/__main/payments')({
-    loader: () => paymentApi.list(),
     component: RouteComponent,
     validateSearch: searchSchema,
 })
 
 function RouteComponent() {
-    const { data: payments } = Route.useLoaderData()
+    const { data: response, isLoading, isFetching } = useQuery({
+        queryKey: ['payments'],
+        queryFn: () => paymentApi.list(),
+    })
+    const payments = response?.data ?? []
+
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
 
@@ -59,6 +64,7 @@ function RouteComponent() {
             searchQuery={searchQuery}
             onSearchChange={setQuery}
             onResetSearch={resetSearch}
+            isLoading={isLoading || isFetching}
         />
     )
 }

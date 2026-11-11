@@ -2,9 +2,10 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routeTree } from './routeTree.gen'
-import { PendingComp, ErrorComp, NotFoundComp } from '@/components/shared/feedback'
+import { ErrorComp, NotFoundComp } from '@/components/shared/feedback'
 
 import { ThemeProvider } from '@/providers/theme-provider'
+import { SkulletProvider } from '@/components/ui/skeleton'
 
 export const queryClient = new QueryClient({
     defaultOptions: {
@@ -21,7 +22,6 @@ const router = createRouter({
     defaultPreload: 'intent',
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
-    defaultPendingComponent: PendingComp,
     defaultErrorComponent: ErrorComp,
     defaultNotFoundComponent: NotFoundComp,
 })
@@ -39,7 +39,9 @@ if (!rootElement.innerHTML) {
     root.render(
         <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
             <QueryClientProvider client={queryClient}>
-                <RouterProvider router={router} />
+                <SkulletProvider>
+                    <RouterProvider router={router} />
+                </SkulletProvider>
             </QueryClientProvider>
         </ThemeProvider>,
     )

@@ -18,20 +18,17 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/__main/dynamic-pricing')({
     validateSearch: searchSchema,
-    loader: () => dynamicPricingApi.list(),
     component: RouteComponent,
 })
 
 function RouteComponent() {
     const queryClient = useQueryClient()
-    const initialData = Route.useLoaderData()
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
 
-    const { data: response } = useQuery({
+    const { data: response, isLoading, isFetching } = useQuery({
         queryKey: ['dynamic-pricing'],
         queryFn: () => dynamicPricingApi.list(),
-        initialData,
     })
 
     const page = search.page ?? 1
@@ -61,10 +58,11 @@ function RouteComponent() {
     })
 
     const filteredDynamicPricing = useMemo(() => {
-        let result = applySearch(response.data, searchQuery, ['productName', 'sku', 'dynamicName', 'status'])
+        const list = response?.data ?? []
+        let result = applySearch(list, searchQuery, ['productName', 'sku', 'dynamicName', 'status'])
         result = applyFilters(result, filters, (item, fieldId) => item[fieldId as keyof typeof item])
         return result
-    }, [response.data, searchQuery, filters])
+    }, [response?.data, searchQuery, filters])
 
     const paginatedDynamicPricing = useMemo(() => paginate(filteredDynamicPricing, page, limit), [filteredDynamicPricing, page, limit])
 
@@ -81,6 +79,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onSaveDynamicPricing={(id, values) => saveMutation.mutate({ id, values })}
             onDeleteDynamicPricing={(id) => deleteMutation.mutate(id)}
+            isLoading={isLoading || isFetching}
         />
     )
 }

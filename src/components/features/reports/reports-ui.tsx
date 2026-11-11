@@ -3,13 +3,43 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { Boxes, PackageCheck, PackageX, ReceiptText, Repeat2, ShoppingCart, UserPlus } from 'lucide-react'
 import { StatCardsGrid } from '@/components/shared/cards'
+import { Skeleton, SkeletonBox } from '@/components/ui/skeleton'
 import type { ReportOverview } from '@/types/report'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const number = new Intl.NumberFormat('en-US')
 
-export function ReportsUI({ overview }: { overview: ReportOverview }) {
-    const { revenue, productSales, customers, inventory } = overview
+const fallbackOverview: ReportOverview = {
+    revenue: [
+        { month: 'Jan', revenue: 12000 },
+        { month: 'Feb', revenue: 15000 },
+        { month: 'Mar', revenue: 18000 },
+        { month: 'Apr', revenue: 22000 },
+        { month: 'May', revenue: 26000 },
+        { month: 'Jun', revenue: 31000 },
+        { month: 'Jul', revenue: 35000 },
+    ],
+    productSales: {
+        totalSold: 3450,
+        refunded: 42,
+        canceled: 18,
+    },
+    customers: {
+        total: 12543,
+        repeat: 4520,
+        subscribers: 2890,
+    },
+    inventory: {
+        available: 8450,
+        lowStock: 124,
+        outOfStock: 15,
+    },
+}
+
+export function ReportsUI({ overview, isLoading = false }: { overview?: ReportOverview; isLoading?: boolean }) {
+    const data = overview ?? fallbackOverview
+    const { revenue, productSales, customers, inventory } = data
+    const isBusy = isLoading || !overview
 
     return (
         <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
@@ -32,29 +62,48 @@ export function ReportsUI({ overview }: { overview: ReportOverview }) {
                     </CardHeader>
                     <CardContent>
                         <div className="h-[300px]">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={revenue}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                                    <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={12} />
-                                    <YAxis stroke="var(--muted-foreground)" fontSize={12} tickFormatter={(value) => `$${value / 1000}k`} />
-                                    <Tooltip
-                                        contentStyle={{
-                                            backgroundColor: 'var(--card)',
-                                            border: '1px solid var(--border)',
-                                            borderRadius: '8px',
-                                        }}
-                                        formatter={(value) => [`$${Number(value ?? 0).toLocaleString()}`, 'Revenue']}
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        stroke="var(--primary)"
-                                        strokeWidth={2}
-                                        dot={{ fill: 'var(--primary)', strokeWidth: 2, r: 4 }}
-                                        activeDot={{ r: 6 }}
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
+                            {isBusy ? (
+                                <div className="h-full w-full flex flex-col justify-end gap-3 p-4">
+                                    <div className="flex items-end justify-between h-52 gap-4">
+                                        <SkeletonBox className="w-full h-1/4 rounded-md" />
+                                        <SkeletonBox className="w-full h-2/5 rounded-md" />
+                                        <SkeletonBox className="w-full h-3/5 rounded-md" />
+                                        <SkeletonBox className="w-full h-4/5 rounded-md" />
+                                        <SkeletonBox className="w-full h-full rounded-md" />
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <SkeletonBox className="h-4 w-8 rounded" />
+                                        <SkeletonBox className="h-4 w-8 rounded" />
+                                        <SkeletonBox className="h-4 w-8 rounded" />
+                                        <SkeletonBox className="h-4 w-8 rounded" />
+                                        <SkeletonBox className="h-4 w-8 rounded" />
+                                    </div>
+                                </div>
+                            ) : (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <LineChart data={revenue}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                                        <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={12} />
+                                        <YAxis stroke="var(--muted-foreground)" fontSize={12} tickFormatter={(value) => `$${value / 1000}k`} />
+                                        <Tooltip
+                                            contentStyle={{
+                                                backgroundColor: 'var(--card)',
+                                                border: '1px solid var(--border)',
+                                                borderRadius: '8px',
+                                            }}
+                                            formatter={(value) => [`$${Number(value ?? 0).toLocaleString()}`, 'Revenue']}
+                                        />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="revenue"
+                                            stroke="var(--primary)"
+                                            strokeWidth={2}
+                                            dot={{ fill: 'var(--primary)', strokeWidth: 2, r: 4 }}
+                                            activeDot={{ r: 6 }}
+                                        />
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
@@ -68,17 +117,19 @@ export function ReportsUI({ overview }: { overview: ReportOverview }) {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
-                            {revenue.slice(-6).map((item) => (
-                                <div
-                                    key={item.month}
-                                    className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
-                                >
-                                    <span className="text-muted-foreground">{item.month}</span>
-                                    <span className="font-medium text-foreground">{currency.format(item.revenue)}</span>
-                                </div>
-                            ))}
-                        </div>
+                        <Skeleton loading={isBusy}>
+                            <div className="space-y-3">
+                                {revenue.slice(-6).map((item) => (
+                                    <div
+                                        key={item.month}
+                                        className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
+                                    >
+                                        <span className="text-muted-foreground">{item.month}</span>
+                                        <span className="font-medium text-foreground">{currency.format(item.revenue)}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </Skeleton>
                     </CardContent>
                 </Card>
             </div>
@@ -101,32 +152,34 @@ export function ReportsUI({ overview }: { overview: ReportOverview }) {
                         </Select>
                     </CardHeader>
                     <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-border/50">
-                                        <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10 rounded-l-lg">
-                                            Product
-                                        </th>
-                                        <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10">
-                                            Sold
-                                        </th>
-                                        <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10 rounded-r-lg">
-                                            Revenue
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {productSales.map((item) => (
-                                        <tr key={item.product} className="border-b border-border/30 last:border-0">
-                                            <td className="py-3 px-2 text-muted-foreground">{item.product}</td>
-                                            <td className="py-3 px-2 text-muted-foreground">{item.sold}</td>
-                                            <td className="py-3 px-2 text-muted-foreground">{currency.format(item.revenue)}</td>
+                        <Skeleton loading={isBusy}>
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead>
+                                        <tr className="border-b border-border/50">
+                                            <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10 rounded-l-lg">
+                                                Product
+                                            </th>
+                                            <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10">
+                                                Sold
+                                            </th>
+                                            <th className="text-left py-3 px-2 text-sm font-semibold text-foreground bg-destructive/10 rounded-r-lg">
+                                                Revenue
+                                            </th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody>
+                                        {productSales.map((item) => (
+                                            <tr key={item.product} className="border-b border-border/30 last:border-0">
+                                                <td className="py-3 px-2 text-muted-foreground">{item.product}</td>
+                                                <td className="py-3 px-2 text-muted-foreground">{item.sold}</td>
+                                                <td className="py-3 px-2 text-muted-foreground">{currency.format(item.revenue)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Skeleton>
                     </CardContent>
                 </Card>
 
@@ -137,6 +190,7 @@ export function ReportsUI({ overview }: { overview: ReportOverview }) {
                     </CardHeader>
                     <CardContent>
                         <StatCardsGrid
+                            loading={isBusy}
                             className="lg:grid-cols-2"
                             cards={[
                                 { label: 'New Customers', value: number.format(customers.newCustomers), icon: UserPlus, color: 'blue' },
@@ -171,6 +225,7 @@ export function ReportsUI({ overview }: { overview: ReportOverview }) {
                 </CardHeader>
                 <CardContent>
                     <StatCardsGrid
+                        loading={isBusy}
                         className="lg:grid-cols-3"
                         cards={[
                             {

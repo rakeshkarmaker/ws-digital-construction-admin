@@ -9,9 +9,14 @@ export function ErrorComp(props: ErrorComponentProps) {
                 <div className="flex items-center justify-center w-20 h-20 rounded-full bg-destructive/5 text-destructive">
                     <ShieldAlert size={48} />
                 </div>
-                <div className="text-center grid gap-2">
-                    <h4>Something went wrong</h4>
-                    <p>An unexpected error occurred while please try again</p>
+                <div className="text-center grid gap-2 max-w-lg">
+                    <h4 className="text-lg font-bold text-foreground">Something went wrong</h4>
+                    <p className="text-sm text-muted-foreground">An unexpected error occurred while loading this page</p>
+                    {props.error?.message && (
+                        <pre className="text-xs text-destructive bg-destructive/10 p-3 rounded-md text-left overflow-auto max-h-40 whitespace-pre-wrap font-mono">
+                            {props.error.message}
+                        </pre>
+                    )}
                 </div>
                 <Button variant="destructive" onClick={props.reset}>
                     <RotateCw />

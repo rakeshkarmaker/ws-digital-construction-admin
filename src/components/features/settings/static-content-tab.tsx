@@ -4,6 +4,7 @@ import { SlidersHorizontal, Loader2, X } from 'lucide-react'
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const JoditEditor = lazy(() => import('jodit-react'))
 
@@ -74,10 +75,19 @@ export function StaticContentTab({ title, description, data, isLoading, error, o
 
     if (isLoading || !isInitialized) {
         return (
-            <div className="flex flex-col justify-center items-center h-96 gap-4 text-muted-foreground">
-                <Loader2 className="size-8 animate-spin" />
-                <p>Loading {title}...</p>
-            </div>
+            <Skeleton loading={true} className="w-full">
+                <div className="flex-1 flex flex-col gap-6 w-full mt-4">
+                    <div>
+                        <h3 className="text-xl font-semibold text-foreground">{title}</h3>
+                        <p className="text-sm text-muted-foreground">{description}</p>
+                    </div>
+                    <div className="h-64 rounded-md border border-border p-4 space-y-3">
+                        <p className="font-semibold text-lg">{title} document editor</p>
+                        <p className="text-sm">Loading document contents and editor layout...</p>
+                        <p className="text-sm">Please wait while the rich text formatting toolbar initializes.</p>
+                    </div>
+                </div>
+            </Skeleton>
         )
     }
 

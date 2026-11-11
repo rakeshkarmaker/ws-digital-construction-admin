@@ -17,9 +17,19 @@ export interface PaymentsUIProps {
     searchQuery: string
     onSearchChange: (q: string) => void
     onResetSearch: () => void
+    isLoading?: boolean
 }
 
-export function PaymentsUI({ payments, totalPayments, page, limit, searchQuery, onSearchChange, onResetSearch }: PaymentsUIProps) {
+export function PaymentsUI({
+    payments,
+    totalPayments,
+    page,
+    limit,
+    searchQuery,
+    onSearchChange,
+    onResetSearch,
+    isLoading = false,
+}: PaymentsUIProps) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
     const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 
@@ -75,6 +85,7 @@ export function PaymentsUI({ payments, totalPayments, page, limit, searchQuery, 
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={payments}
                 total={totalPayments}

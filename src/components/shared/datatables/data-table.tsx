@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { PaginationComp } from '@/components/ui/pagination'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Skeleton, SkeletonBox } from '@/components/ui/skeleton'
 import { useSearchParams } from '@/hooks/use-search-params'
 import {
     flexRender,
@@ -228,33 +229,126 @@ function DataTable<T>({
     }
 
     if (loading) {
+        const rowCount = limit || 10
+
         return (
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        {columns.map((col) => (
-                            <TableHead key={col.key}>{col.header}</TableHead>
-                        ))}
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {Array.from({ length: 5 }).map((_, rowIdx) => (
-                        <TableRow key={rowIdx} className="hover:bg-transparent">
-                            {columns.map((col, colIdx) => (
-                                <TableCell key={col.key} className={col.className}>
-                                    <div
-                                        className="h-4 rounded-md bg-muted/70 animate-pulse"
-                                        style={{
-                                            width: colIdx === 0 ? '55%' : colIdx === columns.length - 1 ? '30%' : '70%',
-                                            animationDelay: `${rowIdx * 80 + colIdx * 40}ms`,
-                                        }}
-                                    />
-                                </TableCell>
+            <div className="flex flex-col gap-4 w-full">
+                <div className="overflow-x-auto rounded-lg border border-border w-full">
+                    <Table className="w-full">
+                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th:first-child]:rounded-tl-md [&_th:last-child]:rounded-tr-md">
+                            <TableRow className="hover:bg-transparent border-0">
+                                {selectionEnabled && (
+                                    <TableHead className="w-10">
+                                        {isMultiSelect ? (
+                                            <input
+                                                disabled
+                                                type="checkbox"
+                                                className="size-4 rounded border-border opacity-50"
+                                            />
+                                        ) : null}
+                                    </TableHead>
+                                )}
+                                {columns.map((col) => (
+                                    <TableHead key={col.key} className={col.className}>
+                                        <div className="flex items-center gap-1 font-semibold text-inherit">
+                                            <span>{col.header}</span>
+                                        </div>
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {Array.from({ length: rowCount }).map((_, rowIdx) => (
+                                <TableRow key={rowIdx}>
+                                    {selectionEnabled && (
+                                        <TableCell className="w-10">
+                                            <SkeletonBox className="size-4 rounded" />
+                                        </TableCell>
+                                    )}
+                                    {columns.map((col, colIdx) => {
+                                        const key = col.key.toLowerCase()
+                                        const header = col.header.toLowerCase()
+
+                                        if (key === 'action' || key === 'actions' || header.includes('action')) {
+                                            return (
+                                                <TableCell key={col.key} className={col.className}>
+                                                    <div className="flex items-center justify-end gap-1.5 py-0.5">
+                                                        <SkeletonBox className="size-8 rounded-lg" />
+                                                        <SkeletonBox className="size-8 rounded-lg" />
+                                                    </div>
+                                                </TableCell>
+                                            )
+                                        }
+
+                                        if (key.includes('status') || header.includes('status')) {
+                                            return (
+                                                <TableCell key={col.key} className={col.className}>
+                                                    <SkeletonBox className="h-6 w-20 rounded-full" />
+                                                </TableCell>
+                                            )
+                                        }
+
+                                        if (key === 'id' || header === 'id' || header.includes('order id')) {
+                                            return (
+                                                <TableCell key={col.key} className={col.className}>
+                                                    <SkeletonBox className="h-4 w-12 rounded" />
+                                                </TableCell>
+                                            )
+                                        }
+
+                                        if (
+                                            key.includes('price') ||
+                                            key.includes('amount') ||
+                                            key.includes('total') ||
+                                            key.includes('revenue')
+                                        ) {
+                                            return (
+                                                <TableCell key={col.key} className={col.className}>
+                                                    <SkeletonBox className="h-4 w-16 rounded" />
+                                                </TableCell>
+                                            )
+                                        }
+
+                                        if (key.includes('date') || header.includes('date')) {
+                                            return (
+                                                <TableCell key={col.key} className={col.className}>
+                                                    <SkeletonBox className="h-4 w-24 rounded" />
+                                                </TableCell>
+                                            )
+                                        }
+
+                                        const widths = ['w-3/4', 'w-5/6', 'w-2/3', 'w-4/5', 'w-3/5']
+                                        const widthClass = widths[(rowIdx + colIdx) % widths.length]
+
+                                        return (
+                                            <TableCell key={col.key} className={col.className}>
+                                                <div className="py-1 min-w-28 w-full">
+                                                    <SkeletonBox className={cn('h-4 rounded', widthClass)} />
+                                                </div>
+                                            </TableCell>
+                                        )
+                                    })}
+                                </TableRow>
                             ))}
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+                        </TableBody>
+                    </Table>
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 w-full py-2">
+                    <SkeletonBox className="h-5 w-44 rounded-md" />
+                    <div className="flex items-center justify-center sm:justify-end gap-4 w-full sm:w-auto">
+                        <div className="hidden md:flex items-center gap-2">
+                            <SkeletonBox className="h-4 w-24 rounded" />
+                            <SkeletonBox className="h-8 w-16 rounded-md" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <SkeletonBox className="h-8 w-8 rounded-md" />
+                            <SkeletonBox className="h-8 w-8 rounded-md" />
+                            <SkeletonBox className="h-8 w-8 rounded-md" />
+                        </div>
+                    </div>
+                </div>
+            </div>
         )
     }
 

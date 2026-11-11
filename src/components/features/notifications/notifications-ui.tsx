@@ -16,9 +16,10 @@ export interface NotificationsUIProps {
     notifications: NotificationCampaign[]
     searchQuery: string
     onSearchChange: (q: string) => void
+    isLoading?: boolean
 }
 
-export function NotificationsUI({ notifications, searchQuery, onSearchChange }: NotificationsUIProps) {
+export function NotificationsUI({ notifications, searchQuery, onSearchChange, isLoading = false }: NotificationsUIProps) {
     const [isCreateOpen, setIsCreateOpen] = useState(false)
 
     const columns: DataTableColumn<NotificationCampaign>[] = useMemo(
@@ -71,7 +72,7 @@ export function NotificationsUI({ notifications, searchQuery, onSearchChange }: 
             </div>
 
             <div className="mt-2">
-                <DataTable columns={columns} data={notifications} total={notifications.length} page={1} limit={10} noun="notifications" />
+                <DataTable loading={isLoading} columns={columns} data={notifications} total={notifications.length} page={1} limit={10} noun="notifications" />
             </div>
 
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>

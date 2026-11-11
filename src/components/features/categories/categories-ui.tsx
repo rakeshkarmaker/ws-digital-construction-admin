@@ -27,6 +27,7 @@ export interface CategoriesUIProps {
     onResetSearch: () => void
     onSaveCategory: (id: number | null, values: z.infer<typeof categorySchema>) => void
     onDeleteCategory: (id: number) => void
+    isLoading?: boolean
 }
 
 export function CategoriesUI({
@@ -39,6 +40,7 @@ export function CategoriesUI({
     onResetSearch,
     onSaveCategory,
     onDeleteCategory,
+    isLoading = false,
 }: CategoriesUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
     const [viewingCategory, setViewingCategory] = useState<Category | null>(null)
@@ -164,6 +166,7 @@ export function CategoriesUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={categories}
                 total={totalCategories}

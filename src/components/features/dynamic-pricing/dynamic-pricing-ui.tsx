@@ -35,6 +35,7 @@ export interface DynamicPricingUIProps {
     onResetSearch: () => void
     onSaveDynamicPricing: (id: number | null, values: z.infer<typeof dynamicPricingSchema>) => void
     onDeleteDynamicPricing: (id: number) => void
+    isLoading?: boolean
 }
 
 export function DynamicPricingUI({
@@ -49,6 +50,7 @@ export function DynamicPricingUI({
     onResetSearch,
     onSaveDynamicPricing,
     onDeleteDynamicPricing,
+    isLoading = false,
 }: DynamicPricingUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
     const [viewingItem, setViewingItem] = useState<DynamicPricing | null>(null)
@@ -222,6 +224,7 @@ export function DynamicPricingUI({
             </div>
 
             <DataTable
+                loading={isLoading}
                 columns={columns}
                 data={dynamicPricing}
                 total={totalDynamicPricing}
