@@ -19,15 +19,17 @@ const fallbackOverview: ReportOverview = {
         { month: 'Jun', revenue: 31000 },
         { month: 'Jul', revenue: 35000 },
     ],
-    productSales: {
-        totalSold: 3450,
-        refunded: 42,
-        canceled: 18,
-    },
+    productSales: [
+        { product: 'Classic White T-shirt', sold: 420, revenue: 12600 },
+        { product: 'Performance Training Top', sold: 318, revenue: 10176 },
+        { product: 'AZ Sports Hoodie', sold: 246, revenue: 14760 },
+        { product: 'Running Shorts', sold: 221, revenue: 7735 },
+    ],
     customers: {
-        total: 12543,
-        repeat: 4520,
-        subscribers: 2890,
+        newCustomers: 450,
+        returningCustomers: 1240,
+        repeatPurchaseRate: 68.4,
+        averageOrderValue: 87.5,
     },
     inventory: {
         available: 8450,

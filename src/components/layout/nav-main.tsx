@@ -1,55 +1,287 @@
-import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import {
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuAction,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
+    useSidebar,
+} from '@/components/ui/sidebar'
 import { hasRoutePermission } from '@/lib/permission'
-import { Link, useRouterState } from '@tanstack/react-router'
-import * as React from 'react'
 import type { AdminUser } from '@/types/user'
+import { Link, useRouterState } from '@tanstack/react-router'
+import {
+    BarChart3,
+    Box,
+    ChevronRight,
+    CreditCard,
+    LayoutDashboard,
+    Package,
+    Percent,
+    Settings,
+    ShoppingBag,
+    Tags,
+    UsersRound,
+    Bell,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
-export function NavMain({
-    items,
-    user,
-}: {
-    items: {
-        title: string
-        url: string
-        icon?: React.ReactNode
-    }[]
-    user: AdminUser
-}) {
+interface SubNavItem {
+    title: string
+    url: string
+    icon?: LucideIcon
+}
+
+interface NavItem {
+    title: string
+    url: string
+    icon: LucideIcon
+    items?: SubNavItem[]
+}
+
+interface NavSection {
+    label: string
+    items: NavItem[]
+}
+
+const NAV_SECTIONS: NavSection[] = [
+    {
+        label: 'Platform',
+        items: [
+            {
+                title: 'Dashboard',
+                url: '/',
+                icon: LayoutDashboard,
+            },
+            {
+                title: 'Catalog',
+                url: '/products',
+                icon: Package,
+                items: [
+                    {
+                        title: 'All Products',
+                        url: '/products',
+                        icon: Package,
+                    },
+                    {
+                        title: 'Categories',
+                        url: '/categories',
+                        icon: Tags,
+                    },
+                    {
+                        title: 'Inventory Stock',
+                        url: '/inventory',
+                        icon: Box,
+                    },
+                    {
+                        title: 'Dynamic Pricing',
+                        url: '/dynamic-pricing',
+                        icon: Percent,
+                    },
+                ],
+            },
+            {
+                title: 'Orders & Sales',
+                url: '/orders',
+                icon: ShoppingBag,
+                items: [
+                    {
+                        title: 'Orders List',
+                        url: '/orders',
+                        icon: ShoppingBag,
+                    },
+                    {
+                        title: 'Payments & Settlement',
+                        url: '/payments',
+                        icon: CreditCard,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        label: 'Analytics & Growth',
+        items: [
+            {
+                title: 'Performance',
+                url: '/reports',
+                icon: BarChart3,
+                items: [
+                    {
+                        title: 'Business Reports',
+                        url: '/reports',
+                        icon: BarChart3,
+                    },
+                    {
+                        title: 'Sales Overview',
+                        url: '/',
+                        icon: LayoutDashboard,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        label: 'Management',
+        items: [
+            {
+                title: 'Administration',
+                url: '/settings',
+                icon: Settings,
+                items: [
+                    {
+                        title: 'User Accounts',
+                        url: '/user-management',
+                        icon: UsersRound,
+                    },
+                    {
+                        title: 'Notification Center',
+                        url: '/notifications',
+                        icon: Bell,
+                    },
+                    {
+                        title: 'Store Settings',
+                        url: '/settings',
+                        icon: Settings,
+                    },
+                ],
+            },
+        ],
+    },
+]
+
+export function NavMain({ user }: { user: AdminUser }) {
     const pathname = useRouterState({ select: (s) => s.location.pathname })
     const { setOpenMobile } = useSidebar()
 
-    const visibleItems = React.useMemo(() => items.filter((item) => hasRoutePermission(user, item.url)), [items, user])
-
     return (
-        <SidebarGroup className="px-4 group-data-[collapsible=icon]:px-0">
-            <SidebarMenu className="gap-3">
-                {visibleItems.map((item) => {
-                    const isActive = item.url === '/' ? pathname === '/' : pathname.startsWith(item.url)
+        <>
+            {NAV_SECTIONS.map((section) => {
+                const visibleItems = section.items
+                    .map((item) => {
+                        if (!item.items) {
+                            return hasRoutePermission(user, item.url) ? item : null
+                        }
 
-                    return (
-                        <SidebarMenuItem key={item.title}>
-                            <SidebarMenuButton
-                                isActive={isActive}
-                                tooltip={item.title}
-                                asChild
-                                onClick={() => setOpenMobile(false)}
-                                className={`h-11 rounded-full px-5 group-data-[collapsible=icon]:!px-0 group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto shadow-sm transition-all duration-200 border border-transparent ${
-                                    isActive
-                                        ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground shadow-md'
-                                        : 'bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:border-sidebar-border hover:shadow-md'
-                                }`}
-                            >
-                                <Link to={item.url} className="flex items-center gap-3">
-                                    <div className={`p-1.5 rounded-full ${isActive ? 'bg-primary-foreground/20' : 'bg-transparent'}`}>
-                                        {item.icon}
-                                    </div>
-                                    <span className="font-medium text-base group-data-[collapsible=icon]:hidden">{item.title}</span>
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    )
-                })}
-            </SidebarMenu>
-        </SidebarGroup>
+                        const visibleSubItems = item.items.filter((sub) => hasRoutePermission(user, sub.url))
+                        if (visibleSubItems.length === 0) return null
+
+                        return {
+                            ...item,
+                            items: visibleSubItems,
+                        }
+                    })
+                    .filter((item): item is NavItem => item !== null)
+
+                if (visibleItems.length === 0) return null
+
+                return (
+                    <SidebarGroup key={section.label}>
+                        <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+                        <SidebarMenu>
+                            {visibleItems.map((item) => {
+                                const Icon = item.icon
+                                const hasSubItems = Boolean(item.items?.length)
+                                const isItemActive =
+                                    item.url === '/'
+                                        ? pathname === '/'
+                                        : pathname === item.url || (hasSubItems && pathname.startsWith(item.url))
+
+                                const isGroupOpen = hasSubItems && item.items?.some((sub) =>
+                                    sub.url === '/' ? pathname === '/' : pathname.startsWith(sub.url),
+                                )
+
+                                if (!hasSubItems) {
+                                    return (
+                                        <SidebarMenuItem key={item.title}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={isItemActive}
+                                                tooltip={item.title}
+                                                onClick={() => setOpenMobile(false)}
+                                            >
+                                                <Link to={item.url}>
+                                                    <Icon className="size-4 shrink-0" />
+                                                    <span>{item.title}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    )
+                                }
+
+                                return (
+                                    <Collapsible
+                                        key={item.title}
+                                        asChild
+                                        defaultOpen={isGroupOpen || isItemActive}
+                                        className="group/collapsible"
+                                    >
+                                        <SidebarMenuItem>
+                                            <SidebarMenuButton
+                                                asChild
+                                                tooltip={item.title}
+                                                isActive={pathname === item.url}
+                                            >
+                                                <Link to={item.url} onClick={() => setOpenMobile(false)}>
+                                                    <Icon className="size-4 shrink-0" />
+                                                    <span className="font-medium">{item.title}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+
+                                            <CollapsibleTrigger asChild>
+                                                <SidebarMenuAction
+                                                    className="transition-transform duration-200 data-[state=open]:rotate-90"
+                                                    aria-label={`Toggle ${item.title}`}
+                                                >
+                                                    <ChevronRight className="size-4" />
+                                                    <span className="sr-only">Toggle</span>
+                                                </SidebarMenuAction>
+                                            </CollapsibleTrigger>
+
+                                            <CollapsibleContent>
+                                                <SidebarMenuSub>
+                                                    {item.items?.map((subItem) => {
+                                                        const isSubActive =
+                                                            subItem.url === '/'
+                                                                ? pathname === '/'
+                                                                : pathname === subItem.url || pathname.startsWith(`${subItem.url}/`)
+                                                        const SubIcon = subItem.icon
+
+                                                        return (
+                                                            <SidebarMenuSubItem key={subItem.title}>
+                                                                <SidebarMenuSubButton asChild isActive={isSubActive}>
+                                                                    <Link
+                                                                        to={subItem.url}
+                                                                        onClick={() => setOpenMobile(false)}
+                                                                        className="flex items-center gap-2"
+                                                                    >
+                                                                        {SubIcon && (
+                                                                            <SubIcon className="size-3.5 shrink-0 opacity-70" />
+                                                                        )}
+                                                                        <span>{subItem.title}</span>
+                                                                    </Link>
+                                                                </SidebarMenuSubButton>
+                                                            </SidebarMenuSubItem>
+                                                        )
+                                                    })}
+                                                </SidebarMenuSub>
+                                            </CollapsibleContent>
+                                        </SidebarMenuItem>
+                                    </Collapsible>
+                                )
+                            })}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                )
+            })}
+        </>
     )
 }

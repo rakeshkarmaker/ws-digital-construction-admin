@@ -34,6 +34,14 @@ export const categoryApi = {
         await new Promise((r) => setTimeout(r, 500))
         mockCategories = mockCategories.filter((c) => c.id !== id)
     },
+    bulkDelete: async (ids: number[]) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockCategories = mockCategories.filter((c) => !ids.includes(c.id))
+    },
+    bulkUpdateStatus: async (ids: number[], status: Category['status']) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockCategories = mockCategories.map((c) => (ids.includes(c.id) ? { ...c, status } : c))
+    },
 }
 
 // Synchronous exports for direct access (used by routes)

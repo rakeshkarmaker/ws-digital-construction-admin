@@ -9,7 +9,7 @@ import {
 } from 'skullet/react'
 import * as React from 'react'
 
-export interface SkeletonProps<T = unknown> extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonProps<T = unknown> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
     loading?: boolean
     data?: T | null
     sample?: T

@@ -54,12 +54,35 @@ function RouteComponent() {
         },
     })
 
+    const bulkDeleteMutation = useMutation({
+        mutationFn: (ids: number[]) => categoryApi.bulkDelete(ids),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['categories'] })
+        },
+    })
+
+    const bulkStatusMutation = useMutation({
+        mutationFn: ({ ids, status }: { ids: number[]; status: z.infer<typeof categorySchema>['status'] }) =>
+            categoryApi.bulkUpdateStatus(ids, status),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['categories'] })
+        },
+    })
+
     const handleSaveCategory = (id: number | null, values: z.infer<typeof categorySchema>) => {
         saveMutation.mutate({ id, values })
     }
 
     const handleDeleteCategory = (id: number) => {
         deleteMutation.mutate(id)
+    }
+
+    const handleBulkDelete = (ids: string[]) => {
+        bulkDeleteMutation.mutate(ids.map(Number))
+    }
+
+    const handleBulkStatusChange = (ids: string[], status: string) => {
+        bulkStatusMutation.mutate({ ids: ids.map(Number), status: status as z.infer<typeof categorySchema>['status'] })
     }
 
     const filteredCategories = useMemo(() => {
@@ -79,6 +102,8 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onSaveCategory={handleSaveCategory}
             onDeleteCategory={handleDeleteCategory}
+            onBulkDelete={handleBulkDelete}
+            onBulkStatusChange={handleBulkStatusChange}
             isLoading={isLoading || isFetching}
         />
     )

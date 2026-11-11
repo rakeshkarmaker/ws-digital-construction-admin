@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { BadgeCheckIcon, ChevronsUpDownIcon, LogOutIcon } from 'lucide-react'
+import { Bell, ChevronsUpDownIcon, LogOutIcon, Settings, ShieldCheck, Sparkles, UserCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { AdminUser } from '@/types/user'
 
@@ -34,6 +34,15 @@ export function NavUser({ user }: { user: AdminUser }) {
         navigate({ to: '/' })
     }
 
+    const initials = user.name
+        ? user.name
+              .split(' ')
+              .map((n) => n[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()
+        : 'AU'
+
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -42,63 +51,96 @@ export function NavUser({ user }: { user: AdminUser }) {
                         <SidebarMenuButton
                             size="lg"
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:p-1!"
+                            tooltip={user.name}
                         >
-                            <Avatar className="size-8">
+                            <Avatar className="size-8 rounded-lg border border-border/60">
                                 <AvatarImage src={user.image ?? '/profile.png'} alt={user.name} />
-                                <AvatarFallback>DV</AvatarFallback>
+                                <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
+                                    {initials}
+                                </AvatarFallback>
                             </Avatar>
-                            <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">{user.name}</span>
-                                <span className="truncate text-xs">{user.email}</span>
+                            <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                                <span className="truncate font-semibold text-xs text-foreground flex items-center gap-1.5">
+                                    {user.name}
+                                    <ShieldCheck className="size-3 text-primary shrink-0" />
+                                </span>
+                                <span className="truncate text-[10px] text-muted-foreground">{user.email}</span>
                             </div>
-                            <ChevronsUpDownIcon className="ml-auto size-4" />
+                            <ChevronsUpDownIcon className="ml-auto size-3.5 opacity-50 group-data-[collapsible=icon]:hidden" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg shadow-lg"
                         side={isMobile ? 'bottom' : 'right'}
                         align="end"
-                        sideOffset={4}
+                        sideOffset={6}
                     >
                         <DropdownMenuLabel className="p-0 font-normal">
-                            <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                                <Avatar className="h-8 w-8 rounded-lg">
+                            <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm bg-muted/40 rounded-t-lg">
+                                <Avatar className="size-9 rounded-lg border border-border/60">
                                     <AvatarImage src={user.image ?? '/profile.png'} alt={user.name} />
-                                    <AvatarFallback className="rounded-lg">DV</AvatarFallback>
+                                    <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
+                                        {initials}
+                                    </AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-medium">{user.name}</span>
-                                    <span className="truncate text-xs">{user.email}</span>
+                                    <div className="flex items-center gap-1">
+                                        <span className="truncate font-semibold text-xs">{user.name}</span>
+                                        <span className="text-[9px] uppercase px-1 py-0.5 rounded bg-primary/10 text-primary font-bold">
+                                            {user.role}
+                                        </span>
+                                    </div>
+                                    <span className="truncate text-[11px] text-muted-foreground">{user.email}</span>
                                 </div>
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem asChild>
+                            <DropdownMenuItem asChild className="cursor-pointer">
                                 <Link to="/settings">
-                                    <BadgeCheckIcon />
-                                    {'Settings'}
+                                    <Settings className="size-4" />
+                                    <span>Store Settings</span>
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild className="cursor-pointer">
+                                <Link to="/user-management">
+                                    <UserCheck className="size-4" />
+                                    <span>Account & Staff</span>
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild className="cursor-pointer">
+                                <Link to="/notifications">
+                                    <Bell className="size-4" />
+                                    <span>Activity Alerts</span>
                                 </Link>
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            onClick={() => toast.success('Pro Administrator features are active.')}
+                            className="cursor-pointer text-xs text-muted-foreground"
+                        >
+                            <Sparkles className="size-4 text-amber-500" />
+                            <span>AZ Sports Enterprise Plan</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                    <LogOutIcon />
-                                    {'Sign out'}
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer text-destructive focus:text-destructive">
+                                    <LogOutIcon className="size-4 text-destructive" />
+                                    <span>Sign out</span>
                                 </DropdownMenuItem>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>{'Are you sure?'}</AlertDialogTitle>
+                                    <AlertDialogTitle>Sign out of AZ Sports Admin?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        {'You will be signed out of the AZ Sports administration dashboard.'}
+                                        You will end your active session and be returned to the sign-in screen.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>{'Cancel'}</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => signOut()}>{'Sign out'}</AlertDialogAction>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => signOut()}>Sign out</AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>

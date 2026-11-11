@@ -137,6 +137,14 @@ export const orderApi = {
         await new Promise((r) => setTimeout(r, 500))
         mockOrders = mockOrders.filter((o) => o.id !== id)
     },
+    bulkDelete: async (ids: number[]) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockOrders = mockOrders.filter((o) => !ids.includes(o.id))
+    },
+    bulkUpdateStatus: async (ids: number[], status: Order['status']) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockOrders = mockOrders.map((o) => (ids.includes(o.id) ? { ...o, status } : o))
+    },
 }
 
 // Synchronous exports for direct access (used by routes)

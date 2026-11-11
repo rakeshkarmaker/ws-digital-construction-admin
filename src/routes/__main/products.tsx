@@ -64,12 +64,35 @@ function RouteComponent() {
         },
     })
 
+    const bulkDeleteMutation = useMutation({
+        mutationFn: (ids: number[]) => productApi.bulkDelete(ids),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['products'] })
+        },
+    })
+
+    const bulkStatusMutation = useMutation({
+        mutationFn: ({ ids, status }: { ids: number[]; status: z.infer<typeof productSchema>['status'] }) =>
+            productApi.bulkUpdateStatus(ids, status),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['products'] })
+        },
+    })
+
     const handleSaveProduct = (id: number | null, values: z.infer<typeof productSchema>) => {
         saveMutation.mutate({ id, values })
     }
 
     const handleDeleteProduct = (id: number) => {
         deleteMutation.mutate(id)
+    }
+
+    const handleBulkDelete = (ids: string[]) => {
+        bulkDeleteMutation.mutate(ids.map(Number))
+    }
+
+    const handleBulkStatusChange = (ids: string[], status: string) => {
+        bulkStatusMutation.mutate({ ids: ids.map(Number), status: status as z.infer<typeof productSchema>['status'] })
     }
 
     const filteredProducts = useMemo(() => {
@@ -93,6 +116,8 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onSaveProduct={handleSaveProduct}
             onDeleteProduct={handleDeleteProduct}
+            onBulkDelete={handleBulkDelete}
+            onBulkStatusChange={handleBulkStatusChange}
             isLoading={isLoading || isFetching}
         />
     )

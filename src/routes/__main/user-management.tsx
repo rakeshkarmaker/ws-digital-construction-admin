@@ -66,12 +66,35 @@ function RouteComponent() {
         },
     })
 
+    const bulkDeleteMutation = useMutation({
+        mutationFn: (ids: number[]) => userApi.bulkDelete(ids),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] })
+        },
+    })
+
+    const bulkStatusMutation = useMutation({
+        mutationFn: ({ ids, status }: { ids: number[]; status: 'Active' | 'Suspended' }) =>
+            userApi.bulkUpdateStatus(ids, status),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] })
+        },
+    })
+
     const handleToggleStatus = (id: number) => {
         toggleStatusMutation.mutate(id)
     }
 
     const handleDeleteUser = (id: number) => {
         deleteMutation.mutate(id)
+    }
+
+    const handleBulkDelete = (ids: string[]) => {
+        bulkDeleteMutation.mutate(ids.map(Number))
+    }
+
+    const handleBulkStatusChange = (ids: string[], status: string) => {
+        bulkStatusMutation.mutate({ ids: ids.map(Number), status: status as 'Active' | 'Suspended' })
     }
 
     // ----------------------------------------------------------------------
@@ -101,6 +124,8 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onToggleStatus={handleToggleStatus}
             onDeleteUser={handleDeleteUser}
+            onBulkDelete={handleBulkDelete}
+            onBulkStatusChange={handleBulkStatusChange}
             isLoading={isLoading || isFetching}
         />
     )

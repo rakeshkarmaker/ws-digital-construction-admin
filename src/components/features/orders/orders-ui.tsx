@@ -32,6 +32,8 @@ export interface OrdersUIProps {
     onResetSearch: () => void
     onSaveOrder: (id: number | null, values: z.infer<typeof orderSchema>) => void
     onDeleteOrder: (id: number) => void
+    onBulkDelete?: (ids: string[]) => void
+    onBulkStatusChange?: (ids: string[], status: string) => void
     isLoading?: boolean
 }
 
@@ -47,6 +49,8 @@ export function OrdersUI({
     onResetSearch,
     onSaveOrder,
     onDeleteOrder,
+    onBulkDelete,
+    onBulkStatusChange,
     isLoading = false,
 }: OrdersUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
@@ -204,6 +208,15 @@ export function OrdersUI({
         [],
     )
 
+    const bulkStatusOptions = useMemo(
+        () => [
+            { label: 'Pending', value: 'Pending' },
+            { label: 'Delivered', value: 'Delivered' },
+            { label: 'Canceled', value: 'Canceled' },
+        ],
+        [],
+    )
+
     return (
         <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
             {/* Header & Toolbar */}
@@ -233,6 +246,24 @@ export function OrdersUI({
                 emptyIcon={<ShoppingBag className="h-6 w-6" />}
                 onReset={onResetSearch}
                 selectionMode="multiple"
+                enableColumnVisibility={true}
+                onBulkDelete={
+                    onBulkDelete
+                        ? (ids) => {
+                              onBulkDelete(ids)
+                              toast.success(`Deleted ${ids.length} order${ids.length > 1 ? 's' : ''}`)
+                          }
+                        : undefined
+                }
+                onBulkStatusChange={
+                    onBulkStatusChange
+                        ? (ids, status) => {
+                              onBulkStatusChange(ids, status)
+                              toast.success(`Updated status for ${ids.length} order${ids.length > 1 ? 's' : ''} to ${status}`)
+                          }
+                        : undefined
+                }
+                bulkStatusOptions={bulkStatusOptions}
             />
 
             {/* Add Order Dialog */}

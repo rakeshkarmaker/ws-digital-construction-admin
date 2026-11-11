@@ -27,6 +27,8 @@ export interface CategoriesUIProps {
     onResetSearch: () => void
     onSaveCategory: (id: number | null, values: z.infer<typeof categorySchema>) => void
     onDeleteCategory: (id: number) => void
+    onBulkDelete?: (ids: string[]) => void
+    onBulkStatusChange?: (ids: string[], status: string) => void
     isLoading?: boolean
 }
 
@@ -40,6 +42,8 @@ export function CategoriesUI({
     onResetSearch,
     onSaveCategory,
     onDeleteCategory,
+    onBulkDelete,
+    onBulkStatusChange,
     isLoading = false,
 }: CategoriesUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
@@ -147,6 +151,14 @@ export function CategoriesUI({
         [],
     )
 
+    const bulkStatusOptions = useMemo(
+        () => [
+            { label: 'Active', value: 'Active' },
+            { label: 'Inactive', value: 'Inactive' },
+        ],
+        [],
+    )
+
     return (
         <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
             {/* Header & Toolbar */}
@@ -175,6 +187,25 @@ export function CategoriesUI({
                 noun="categories"
                 emptyIcon={<Tags className="h-6 w-6" />}
                 onReset={onResetSearch}
+                selectionMode="multiple"
+                enableColumnVisibility={true}
+                onBulkDelete={
+                    onBulkDelete
+                        ? (ids) => {
+                              onBulkDelete(ids)
+                              toast.success(`Deleted ${ids.length} categor${ids.length > 1 ? 'ies' : 'y'}`)
+                          }
+                        : undefined
+                }
+                onBulkStatusChange={
+                    onBulkStatusChange
+                        ? (ids, status) => {
+                              onBulkStatusChange(ids, status)
+                              toast.success(`Updated status for ${ids.length} categor${ids.length > 1 ? 'ies' : 'y'} to ${status}`)
+                          }
+                        : undefined
+                }
+                bulkStatusOptions={bulkStatusOptions}
             />
 
             {/* Add Category Dialog */}

@@ -32,6 +32,8 @@ export interface ProductsUIProps {
     onResetSearch: () => void
     onSaveProduct: (id: number | null, values: z.infer<typeof productSchema>) => void
     onDeleteProduct: (id: number) => void
+    onBulkDelete?: (ids: string[]) => void
+    onBulkStatusChange?: (ids: string[], status: string) => void
     isLoading?: boolean
 }
 
@@ -47,6 +49,8 @@ export function ProductsUI({
     onResetSearch,
     onSaveProduct,
     onDeleteProduct,
+    onBulkDelete,
+    onBulkStatusChange,
     isLoading = false,
 }: ProductsUIProps) {
     const [isAddOpen, setIsAddOpen] = useState(false)
@@ -196,6 +200,15 @@ export function ProductsUI({
         [],
     )
 
+    const bulkStatusOptions = useMemo(
+        () => [
+            { label: 'Active', value: 'Active' },
+            { label: 'Low Stock', value: 'Low Stock' },
+            { label: 'Out of Stock', value: 'Out of Stock' },
+        ],
+        [],
+    )
+
     return (
         <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
             {/* Header & Toolbar */}
@@ -226,6 +239,24 @@ export function ProductsUI({
                 emptyIcon={<Package className="h-6 w-6" />}
                 onReset={onResetSearch}
                 selectionMode="multiple"
+                enableColumnVisibility={true}
+                onBulkDelete={
+                    onBulkDelete
+                        ? (ids) => {
+                              onBulkDelete(ids)
+                              toast.success(`Deleted ${ids.length} product${ids.length > 1 ? 's' : ''}`)
+                          }
+                        : undefined
+                }
+                onBulkStatusChange={
+                    onBulkStatusChange
+                        ? (ids, status) => {
+                              onBulkStatusChange(ids, status)
+                              toast.success(`Updated status for ${ids.length} product${ids.length > 1 ? 's' : ''} to ${status}`)
+                          }
+                        : undefined
+                }
+                bulkStatusOptions={bulkStatusOptions}
             />
 
             {/* Add Product Dialog */}

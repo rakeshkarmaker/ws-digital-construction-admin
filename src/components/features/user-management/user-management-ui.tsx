@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { User } from '@/types/user'
+import { toast } from 'sonner'
 
 export interface UserManagementUIProps {
     users: User[]
@@ -22,6 +23,8 @@ export interface UserManagementUIProps {
     onResetSearch: () => void
     onToggleStatus: (id: number) => void
     onDeleteUser: (id: number) => void
+    onBulkDelete?: (ids: string[]) => void
+    onBulkStatusChange?: (ids: string[], status: string) => void
     isLoading?: boolean
 }
 
@@ -37,6 +40,8 @@ export function UserManagementUI({
     onResetSearch,
     onToggleStatus,
     onDeleteUser,
+    onBulkDelete,
+    onBulkStatusChange,
     isLoading = false,
 }: UserManagementUIProps) {
     const [viewingUser, setViewingUser] = useState<User | null>(null)
@@ -183,6 +188,28 @@ export function UserManagementUI({
                 noun="users"
                 emptyIcon={<UsersRound className="size-6" />}
                 onReset={onResetSearch}
+                selectionMode="multiple"
+                enableColumnVisibility={true}
+                onBulkDelete={
+                    onBulkDelete
+                        ? (ids) => {
+                              onBulkDelete(ids)
+                              toast.success(`Deleted ${ids.length} user${ids.length > 1 ? 's' : ''}`)
+                          }
+                        : undefined
+                }
+                onBulkStatusChange={
+                    onBulkStatusChange
+                        ? (ids, status) => {
+                              onBulkStatusChange(ids, status)
+                              toast.success(`Updated status for ${ids.length} user${ids.length > 1 ? 's' : ''} to ${status}`)
+                          }
+                        : undefined
+                }
+                bulkStatusOptions={[
+                    { label: 'Active', value: 'Active' },
+                    { label: 'Suspended', value: 'Suspended' },
+                ]}
             />
 
             <Dialog open={viewingUser !== null} onOpenChange={(open) => !open && setViewingUser(null)}>

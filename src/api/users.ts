@@ -150,6 +150,14 @@ export const userApi = {
         await new Promise((r) => setTimeout(r, 500))
         mockUsers = mockUsers.filter((u) => u.id !== id)
     },
+    bulkDelete: async (ids: number[]) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockUsers = mockUsers.filter((u) => !ids.includes(u.id))
+    },
+    bulkUpdateStatus: async (ids: number[], status: User['status']) => {
+        await new Promise((r) => setTimeout(r, 400))
+        mockUsers = mockUsers.map((u) => (ids.includes(u.id) ? { ...u, status } : u))
+    },
 }
 
 // Synchronous exports for direct access (used by routes)
