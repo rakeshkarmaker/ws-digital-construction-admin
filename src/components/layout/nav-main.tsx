@@ -12,6 +12,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar'
 import { hasRoutePermission } from '@/lib/permission'
+import { MOCK_ADMIN } from '@/api/auth'
 import type { AdminUser } from '@/types/user'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { BarChart3, Briefcase, ChevronRight, LayoutDashboard, Package, Repeat, Settings, ShoppingBag, UsersRound } from 'lucide-react'
@@ -121,7 +122,7 @@ const NAV_SECTIONS: NavSection[] = [
     },
 ]
 
-export function NavMain({ user }: { user: AdminUser }) {
+export function NavMain({ user = MOCK_ADMIN }: { user?: AdminUser }) {
     const pathname = useRouterState({ select: (s) => s.location.pathname })
     const { setOpenMobile } = useSidebar()
 
@@ -171,7 +172,7 @@ export function NavMain({ user }: { user: AdminUser }) {
                                                 tooltip={item.title}
                                                 onClick={() => setOpenMobile(false)}
                                             >
-                                                <Link to={item.url}>
+                                                <Link to={item.url} preload="intent">
                                                     <Icon className="size-4 shrink-0" />
                                                     <span>{item.title}</span>
                                                 </Link>
@@ -189,7 +190,7 @@ export function NavMain({ user }: { user: AdminUser }) {
                                     >
                                         <SidebarMenuItem>
                                             <SidebarMenuButton asChild tooltip={item.title} isActive={pathname === item.url}>
-                                                <Link to={item.url} onClick={() => setOpenMobile(false)}>
+                                                <Link to={item.url} preload="intent" onClick={() => setOpenMobile(false)}>
                                                     <Icon className="size-4 shrink-0" />
                                                     <span className="font-medium">{item.title}</span>
                                                 </Link>
@@ -219,6 +220,7 @@ export function NavMain({ user }: { user: AdminUser }) {
                                                                 <SidebarMenuSubButton asChild isActive={isSubActive}>
                                                                     <Link
                                                                         to={subItem.url}
+                                                                        preload="intent"
                                                                         onClick={() => setOpenMobile(false)}
                                                                         className="flex items-center gap-2"
                                                                     >

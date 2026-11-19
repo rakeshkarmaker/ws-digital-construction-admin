@@ -145,6 +145,7 @@ export type DataTableProps<T extends RowData = any> = {
     bulkStatusOptions?: BulkStatusOption[]
     bulkActionsSlot?: (selectedIds: string[], resetSelection: () => void) => React.ReactNode
     density?: 'compact' | 'normal' | 'relaxed'
+    headerVariant?: 'primary' | 'muted'
 }
 
 function DraggableTableHeader<T extends RowData>({
@@ -152,11 +153,13 @@ function DraggableTableHeader<T extends RowData>({
     enableReordering,
     isLast,
     columnsDropdown,
+    variant = 'primary',
 }: {
     header: Header<TableFeaturesType, T, unknown>
     enableReordering?: boolean
     isLast?: boolean
     columnsDropdown?: React.ReactNode
+    variant?: 'primary' | 'muted'
 }) {
     const isAction = header.column.id === 'action' || header.column.id === 'actions'
     const canReorder = enableReordering && !isAction
@@ -184,7 +187,13 @@ function DraggableTableHeader<T extends RowData>({
         <TableHead
             ref={setNodeRef}
             style={style}
-            className={cn(className, isDragging && 'bg-primary/90 shadow-md ring-1 ring-primary-foreground/20')}
+            className={cn(
+                className,
+                isDragging &&
+                    (variant === 'muted'
+                        ? 'bg-muted shadow-md ring-1 ring-border'
+                        : 'bg-primary/90 shadow-md ring-1 ring-primary-foreground/20'),
+            )}
         >
             {header.isPlaceholder ? null : (
                 <div className="flex items-center justify-between gap-2 w-full min-w-0">
@@ -192,7 +201,12 @@ function DraggableTableHeader<T extends RowData>({
                         {canReorder && (
                             <button
                                 type="button"
-                                className="inline-flex items-center justify-center size-5 -ml-1 text-primary-foreground/70 hover:text-primary-foreground cursor-grab active:cursor-grabbing p-0 transition-opacity select-none rounded hover:bg-white/10"
+                                className={cn(
+                                    'inline-flex items-center justify-center size-5 -ml-1 cursor-grab active:cursor-grabbing p-0 transition-opacity select-none rounded',
+                                    variant === 'muted'
+                                        ? 'text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted'
+                                        : 'text-primary-foreground/70 hover:text-primary-foreground hover:bg-white/10',
+                                )}
                                 {...attributes}
                                 {...listeners}
                                 aria-label={`Drag to reorder ${String(headerLabel)} column`}
@@ -204,7 +218,10 @@ function DraggableTableHeader<T extends RowData>({
                             <button
                                 type="button"
                                 onClick={header.column.getToggleSortingHandler()}
-                                className="flex items-center gap-1 font-semibold text-inherit cursor-pointer select-none truncate"
+                                className={cn(
+                                    'flex items-center gap-1 font-semibold cursor-pointer select-none truncate transition-colors',
+                                    variant === 'muted' ? 'text-foreground/90 hover:text-foreground' : 'text-inherit',
+                                )}
                                 aria-label={`Sort by ${String(headerLabel)}`}
                             >
                                 <span className="truncate">{headerLabel}</span>
@@ -217,7 +234,9 @@ function DraggableTableHeader<T extends RowData>({
                                 )}
                             </button>
                         ) : (
-                            <span className="font-semibold truncate">{headerLabel}</span>
+                            <span className={cn('font-semibold truncate', variant === 'muted' ? 'text-foreground/90' : 'text-inherit')}>
+                                {headerLabel}
+                            </span>
                         )}
                     </div>
                     {isLast && columnsDropdown && <div className="ml-auto shrink-0 pl-2">{columnsDropdown}</div>}
@@ -287,6 +306,7 @@ function DataTable<T extends RowData = any>({
     bulkStatusOptions,
     bulkActionsSlot,
     density: initialDensity = 'normal',
+    headerVariant = 'primary',
 }: DataTableProps<T>) {
     const mergeSearch = useSearchParams()
     const selectionEnabled = selectionMode !== 'none' || enableRowSelection
@@ -492,7 +512,7 @@ function DataTable<T extends RowData = any>({
             <div className="flex flex-col gap-4 w-full">
                 <div className="overflow-x-auto rounded-lg border border-border w-full">
                     <Table className="w-full">
-                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th:first-child]:rounded-tl-md [&_th:last-child]:rounded-tr-md">
+                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:rounded-b-none [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl [&_th:first-child]:rounded-bl-none [&_th:last-child]:rounded-br-none">
                             <TableRow className="hover:bg-transparent border-0">
                                 {selectionEnabled && (
                                     <TableHead className="w-10">
@@ -635,10 +655,10 @@ function DataTable<T extends RowData = any>({
 
     const densityClass =
         density === 'compact'
-            ? '[&_td]:py-1.5 [&_td]:px-3 [&_th]:py-1.5 [&_th]:px-3 text-xs'
+            ? '[&_td]:py-1.5 [&_td]:px-3.5 [&_th]:py-1.5 [&_th]:px-3.5 text-xs'
             : density === 'relaxed'
-              ? '[&_td]:py-4 [&_td]:px-4 [&_th]:py-3.5 [&_th]:px-4 text-sm'
-              : '[&_td]:py-2.5 [&_td]:px-3.5 [&_th]:py-2.5 [&_th]:px-3.5 text-sm'
+              ? '[&_td]:py-4 [&_td]:px-6 [&_th]:py-3 [&_th]:px-6 text-sm'
+              : '[&_td]:py-3 [&_td]:px-5 [&_th]:py-2.25 [&_th]:px-5 text-sm'
 
     const columnsDropdown =
         enableColumnVisibility && hideableColumns.length > 0 ? (
@@ -646,13 +666,21 @@ function DataTable<T extends RowData = any>({
                 <DropdownMenuTrigger asChild>
                     <button
                         type="button"
-                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-primary-foreground/30 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground text-xs font-semibold normal-case tracking-normal shadow-sm transition-colors cursor-pointer select-none"
+                        className={cn(
+                            'inline-flex items-center justify-center size-6.5 rounded-md border border-primary-foreground/30 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground text-xs font-semibold shadow-xs transition-colors cursor-pointer select-none',
+                            headerVariant === 'muted' && 'border-border/80 bg-background/90 hover:bg-muted text-foreground',
+                        )}
                         title="Toggle visible columns"
                         aria-label="Toggle visible columns"
                     >
                         <SlidersHorizontal className="size-3.5 shrink-0" />
                         {visibleHideableCount < hideableColumns.length && (
-                            <span className="flex size-4 items-center justify-center rounded-full bg-primary-foreground text-primary text-[10px] font-bold">
+                            <span
+                                className={cn(
+                                    'flex size-4 items-center justify-center rounded-full text-[10px] font-bold ml-1',
+                                    headerVariant === 'muted' ? 'bg-primary text-primary-foreground' : 'bg-primary-foreground text-primary',
+                                )}
+                            >
                                 {hideableColumns.length - visibleHideableCount}
                             </span>
                         )}
@@ -694,9 +722,9 @@ function DataTable<T extends RowData = any>({
         ) : null
 
     return (
-        <div className="flex flex-col gap-4 w-full">
+        <div className="flex flex-col gap-5 w-full">
             {/* Table Container */}
-            <div className="overflow-x-auto rounded-lg border border-border">
+            <div className="overflow-x-auto rounded-xl border border-border shadow-2xs bg-card">
                 <DndContext
                     id={dndId}
                     collisionDetection={closestCenter}
@@ -705,10 +733,16 @@ function DataTable<T extends RowData = any>({
                     sensors={sensors}
                 >
                     <Table className={cn('w-full', densityClass)}>
-                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th:first-child]:rounded-tl-md [&_th:last-child]:rounded-tr-md">
+                        <TableHeader
+                            className={cn(
+                                headerVariant === 'muted'
+                                    ? 'bg-muted/60 dark:bg-muted/30 [&_th]:text-muted-foreground [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-normal [&_th]:border-b [&_th]:border-border [&_th]:h-9.5 [&_th]:rounded-b-none'
+                                    : 'bg-primary [&_th]:text-primary-foreground [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:h-9.5 [&_th]:rounded-b-none [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl [&_th:first-child]:rounded-bl-none [&_th:last-child]:rounded-br-none',
+                            )}
+                        >
                             <TableRow className="hover:bg-transparent border-0">
                                 {selectionEnabled && (
-                                    <TableHead className="w-10 text-center">
+                                    <TableHead className="w-10 h-9 text-center p-0">
                                         {isMultiSelect ? (
                                             <div className="flex items-center justify-center">
                                                 <Checkbox
@@ -721,7 +755,11 @@ function DataTable<T extends RowData = any>({
                                                               : false
                                                     }
                                                     onCheckedChange={(val) => table.toggleAllPageRowsSelected(!!val)}
-                                                    className="border-primary-foreground/40 bg-primary/20 data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary data-[state=indeterminate]:bg-primary-foreground data-[state=indeterminate]:text-primary"
+                                                    className={cn(
+                                                        headerVariant === 'muted'
+                                                            ? 'border-muted-foreground/40 bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary'
+                                                            : 'border-primary-foreground/40 bg-primary/20 data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary data-[state=indeterminate]:bg-primary-foreground data-[state=indeterminate]:text-primary',
+                                                    )}
                                                 />
                                             </div>
                                         ) : null}
@@ -736,6 +774,7 @@ function DataTable<T extends RowData = any>({
                                                 enableReordering={enableColumnReordering}
                                                 isLast={idx === headerGroup.headers.length - 1}
                                                 columnsDropdown={columnsDropdown}
+                                                variant={headerVariant}
                                             />
                                         ))}
                                     </SortableContext>
@@ -796,9 +835,9 @@ function DataTable<T extends RowData = any>({
 
             {/* Floating Bulk Action Bar */}
             {selectionEnabled && selectedCount > 0 && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 sm:gap-3 bg-card/95 backdrop-blur-md border border-border shadow-2xl rounded-full px-4 sm:px-5 py-2.5 text-foreground animate-in fade-in slide-in-from-bottom-5 duration-200">
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 sm:gap-3 bg-card/95 backdrop-blur-md border border-border shadow-2xl rounded-full px-4 sm:px-5 py-2 text-foreground animate-in fade-in slide-in-from-bottom-5 duration-200">
                     <div className="flex items-center gap-2 pr-2.5 border-r border-border/80">
-                        <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold">
+                        <span className="flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-[11px] font-bold shadow-xs">
                             {selectedCount}
                         </span>
                         <span className="text-xs font-semibold text-foreground whitespace-nowrap">Selected</span>
@@ -841,10 +880,10 @@ function DataTable<T extends RowData = any>({
                     {onBulkDelete && (
                         <AlertDialog open={isBulkDeleteModalOpen} onOpenChange={setIsBulkDeleteModalOpen}>
                             <Button
-                                variant="destructive"
+                                variant="ghost"
                                 size="sm"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="h-8 text-xs gap-1.5 rounded-full font-medium"
+                                className="h-8 text-xs gap-1.5 rounded-full font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive border border-destructive/20 transition-colors"
                             >
                                 <Trash2 className="size-3.5" />
                                 <span>Delete ({selectedCount})</span>
@@ -881,7 +920,7 @@ function DataTable<T extends RowData = any>({
                         variant="ghost"
                         size="sm"
                         onClick={resetSelection}
-                        className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-full hover:bg-muted"
+                        className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition-colors"
                         title="Deselect all rows"
                     >
                         <X className="size-3.5 mr-1" />

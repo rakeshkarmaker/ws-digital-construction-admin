@@ -20,10 +20,11 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { AdminUser } from '@/types/user'
+import { MOCK_ADMIN } from '@/api/auth'
 import { Check, ChevronsUpDown, Plus, Store } from 'lucide-react'
 import { toast } from 'sonner'
 
-export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: AdminUser }) {
+export function AppSidebar({ user = MOCK_ADMIN, ...props }: React.ComponentProps<typeof Sidebar> & { user?: AdminUser }) {
     const [selectedStore, setSelectedStore] = React.useState('AZ Sports Online')
 
     const stores = [
@@ -33,11 +34,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
     ]
 
     return (
-        <Sidebar
-            collapsible="icon"
-            className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
-            {...props}
-        >
+        <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!" {...props}>
             <SidebarHeader className="border-b border-sidebar-border/40 pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -53,9 +50,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
                                     </div>
                                     <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                                         <span className="truncate font-semibold text-foreground text-xs">{selectedStore}</span>
-                                        <span className="truncate text-[10px] text-muted-foreground">
-                                            Store Management
-                                        </span>
+                                        <span className="truncate text-[10px] text-muted-foreground">Store Management</span>
                                     </div>
                                     <ChevronsUpDown className="ml-auto size-3.5 opacity-50 group-data-[collapsible=icon]:hidden" />
                                 </SidebarMenuButton>
@@ -80,9 +75,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
                                             <span className="text-xs font-medium">{store.name}</span>
                                             <span className="text-[10px] text-muted-foreground">{store.type}</span>
                                         </div>
-                                        {selectedStore === store.name && (
-                                            <Check className="ml-auto size-4 text-primary" />
-                                        )}
+                                        {selectedStore === store.name && <Check className="ml-auto size-4 text-primary" />}
                                     </DropdownMenuItem>
                                 ))}
                                 <DropdownMenuSeparator />

@@ -27,7 +27,7 @@ const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
         id: 'premium-yearly',
         name: 'Premium Yearly',
         price: '$39.99/yr',
-        priceColor: 'text-brand',
+        priceColor: 'text-primary',
         description: 'Full access, billed yearly',
         features: ['Everything in Monthly', 'Exclusive community guides', 'Offline content access'],
         isActive: true,

@@ -130,7 +130,10 @@ export function NavUser({ user }: { user?: AdminUser }) {
                         <DropdownMenuSeparator />
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="cursor-pointer text-destructive focus:text-destructive">
+                                <DropdownMenuItem
+                                    onSelect={(e) => e.preventDefault()}
+                                    className="cursor-pointer text-destructive focus:text-destructive"
+                                >
                                     <LogOutIcon className="size-4 text-destructive" />
                                     <span>Sign out</span>
                                 </DropdownMenuItem>

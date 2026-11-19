@@ -1,27 +1,23 @@
 import { SearchForm } from '@/components/layout/search-form'
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { Separator } from '@/components/ui/separator'
 import { useSidebar } from '@/components/ui/sidebar'
 import { ModeToggle } from '@/components/layout/mode-toggle'
 import { getModuleByPath, MODULES } from '@/lib/module'
+import { MODULE_ICONS } from '@/lib/module-icons'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { PanelLeftIcon } from 'lucide-react'
+import { Bell, Info, PanelLeftIcon, Sparkles } from 'lucide-react'
 
 export function SiteHeader() {
     const { toggleSidebar } = useSidebar()
     const pathname = useRouterState({ select: (s) => s.location.pathname })
 
     const moduleKey = getModuleByPath(pathname)
-    const formattedModule = moduleKey
-        ? MODULES[moduleKey].title
+    const currentModule = moduleKey ? MODULES[moduleKey] : undefined
+    const formattedModule = currentModule
+        ? currentModule.title
         : pathname
               .split('/')
               .filter(Boolean)
@@ -29,6 +25,9 @@ export function SiteHeader() {
               ?.split('-')
               .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
               .join(' ') || 'Dashboard'
+
+    const CurrentIcon = moduleKey && MODULE_ICONS[moduleKey] ? MODULE_ICONS[moduleKey] : Sparkles
+    const description = currentModule?.description
 
     return (
         <header className="sticky top-0 z-50 flex w-full items-center border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -43,37 +42,85 @@ export function SiteHeader() {
                     >
                         <PanelLeftIcon className="size-4" />
                     </Button>
-                    <Separator
-                        orientation="vertical"
-                        className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden sm:block"
-                    />
+                    <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden sm:block" />
                     <div className="flex items-center gap-3">
-                        <Link to="/" className="flex items-center gap-2 group">
+                        <Link to="/" preload="intent" className="flex items-center gap-2 group">
                             <div className="flex items-center justify-center size-8 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                                 <img src="/logo.avif" alt="AZ Sports" className="size-5 object-contain" />
                             </div>
-                            <span className="font-bold text-sm tracking-tight text-foreground hidden md:inline-block">
-                                AZ Sports
-                            </span>
+                            <span className="font-bold text-sm tracking-tight text-foreground hidden md:inline-block">AZ Sports</span>
                         </Link>
-                        <Separator
-                            orientation="vertical"
-                            className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden md:block"
-                        />
+                        <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden md:block" />
                         <Breadcrumb className="hidden sm:block">
                             <BreadcrumbList className="text-xs">
                                 <BreadcrumbItem>
-                                    <BreadcrumbLink asChild>
-                                        <Link to="/">Dashboard</Link>
-                                    </BreadcrumbLink>
+                                    {pathname === '/' ? (
+                                        <HoverCard openDelay={150} closeDelay={150}>
+                                            <HoverCardTrigger asChild>
+                                                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md font-semibold text-foreground hover:bg-muted/80 hover:text-primary transition-colors cursor-help">
+                                                    <span>Dashboard</span>
+                                                    <Info className="size-3 text-muted-foreground/50" />
+                                                </span>
+                                            </HoverCardTrigger>
+                                            <HoverCardContent align="start" sideOffset={8} className="w-80">
+                                                <div className="flex items-start gap-3">
+                                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                                        <CurrentIcon className="size-5" />
+                                                    </div>
+                                                    <div className="flex flex-col gap-1 min-w-0">
+                                                        <h4 className="text-sm font-semibold text-foreground">Dashboard</h4>
+                                                        <p className="text-xs text-muted-foreground leading-relaxed">
+                                                            {description ||
+                                                                'Monitor AZ Sports sales, orders, customers, and fulfillment performance.'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </HoverCardContent>
+                                        </HoverCard>
+                                    ) : (
+                                        <BreadcrumbLink asChild>
+                                            <Link to="/" preload="intent">
+                                                Dashboard
+                                            </Link>
+                                        </BreadcrumbLink>
+                                    )}
                                 </BreadcrumbItem>
                                 {moduleKey !== 'dashboard' && pathname !== '/' && (
                                     <>
                                         <BreadcrumbSeparator />
                                         <BreadcrumbItem>
-                                            <BreadcrumbPage className="font-semibold text-foreground">
-                                                {formattedModule}
-                                            </BreadcrumbPage>
+                                            {description ? (
+                                                <HoverCard openDelay={150} closeDelay={150}>
+                                                    <HoverCardTrigger asChild>
+                                                        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md font-semibold text-foreground hover:bg-muted/80 hover:text-primary transition-colors cursor-help">
+                                                            <span>{formattedModule}</span>
+                                                            <Info className="size-3 text-muted-foreground/50" />
+                                                        </span>
+                                                    </HoverCardTrigger>
+                                                    <HoverCardContent align="start" sideOffset={8} className="w-80">
+                                                        <div className="flex items-start gap-3">
+                                                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                                                <CurrentIcon className="size-5" />
+                                                            </div>
+                                                            <div className="flex flex-col gap-1 min-w-0">
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <h4 className="text-sm font-semibold text-foreground leading-tight">
+                                                                        {formattedModule}
+                                                                    </h4>
+                                                                    <span className="font-mono text-[10px] text-muted-foreground">
+                                                                        {currentModule?.path}
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                                                    {description}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </HoverCardContent>
+                                                </HoverCard>
+                                            ) : (
+                                                <BreadcrumbPage className="font-semibold text-foreground">{formattedModule}</BreadcrumbPage>
+                                            )}
                                         </BreadcrumbItem>
                                     </>
                                 )}
@@ -82,8 +129,20 @@ export function SiteHeader() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-2.5">
                     <SearchForm className="w-36 sm:w-56 md:w-64" />
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="relative size-8 text-muted-foreground hover:text-foreground cursor-pointer"
+                        asChild
+                        aria-label="View notifications"
+                    >
+                        <Link to="/notifications" preload="intent">
+                            <Bell className="size-4" />
+                            <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+                        </Link>
+                    </Button>
                     <ModeToggle />
                 </div>
             </div>

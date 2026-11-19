@@ -84,6 +84,13 @@ function RouteComponent() {
         },
     })
 
+    const addProviderMutation = useMutation({
+        mutationFn: (values: Parameters<typeof providerApi.create>[0]) => providerApi.create(values),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['providers'] })
+        },
+    })
+
     const handleToggleStatus = (id: number) => {
         toggleStatusMutation.mutate(id)
     }
@@ -127,6 +134,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onToggleStatus={handleToggleStatus}
             onDeleteProvider={handleDeleteProvider}
+            onAddProvider={(values) => addProviderMutation.mutate(values)}
             onBulkDelete={handleBulkDelete}
             onBulkStatusChange={handleBulkStatusChange}
             isLoading={isLoading || isFetching}

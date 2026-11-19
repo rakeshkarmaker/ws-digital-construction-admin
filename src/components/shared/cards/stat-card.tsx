@@ -8,32 +8,32 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 const COLOR_MAP = {
     blue: {
-        blob: 'bg-info/5',
-        badge: 'bg-card-blue text-card-blue-foreground',
+        blob: 'bg-info/10',
+        badge: 'bg-info/15 text-info',
     },
     emerald: {
-        blob: 'bg-success/5',
-        badge: 'bg-card-mint text-card-mint-foreground',
+        blob: 'bg-success/10',
+        badge: 'bg-success/15 text-success',
     },
     orange: {
-        blob: 'bg-warning/5',
-        badge: 'bg-card-peach text-card-peach-foreground',
+        blob: 'bg-warning/10',
+        badge: 'bg-warning/15 text-warning',
     },
     amber: {
-        blob: 'bg-warning/5',
-        badge: 'bg-card-peach text-card-peach-foreground',
+        blob: 'bg-warning/10',
+        badge: 'bg-warning/15 text-warning',
     },
     pink: {
-        blob: 'bg-destructive/5',
-        badge: 'bg-card-pink text-card-pink-foreground',
+        blob: 'bg-danger/10',
+        badge: 'bg-danger/15 text-danger',
     },
     rose: {
-        blob: 'bg-destructive/5',
-        badge: 'bg-card-pink text-card-pink-foreground',
+        blob: 'bg-danger/10',
+        badge: 'bg-danger/15 text-danger',
     },
     slate: {
-        blob: 'bg-muted/5',
-        badge: 'bg-muted text-muted-foreground',
+        blob: 'bg-muted',
+        badge: 'bg-secondary text-secondary-foreground',
     },
 } as const
 
@@ -114,7 +114,11 @@ export function StatCard({ label, value, icon: Icon, color, trend, className, va
                                 trend.direction === 'up' ? 'text-success' : 'text-destructive',
                             )}
                         >
-                            {trend.direction === 'up' ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
+                            {trend.direction === 'up' ? (
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                            ) : (
+                                <ArrowDownRight className="h-3.5 w-3.5" />
+                            )}
                             <span>{trend.value}</span>
                             {trend.label && <span className="text-muted-foreground font-normal ml-0.5">{trend.label}</span>}
                         </div>

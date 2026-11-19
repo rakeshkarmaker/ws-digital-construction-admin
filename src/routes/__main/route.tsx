@@ -12,7 +12,8 @@ export const Route = createFileRoute('/__main')({
 })
 
 function RouteComponent() {
-    const { user } = Route.useRouteContext()
+    const context = Route.useRouteContext()
+    const user = context?.user ?? MOCK_ADMIN
     const pathname = useRouterState({ select: (s) => s.location.pathname })
 
     return (
