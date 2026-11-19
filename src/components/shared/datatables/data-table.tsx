@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -25,37 +27,69 @@ import { SkeletonBox } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { useSearchParams } from '@/hooks/use-search-params'
+import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import type { DragEndEvent } from '@dnd-kit/core'
+import { restrictToHorizontalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import {
+    columnFilteringFeature,
+    columnOrderingFeature,
+    columnVisibilityFeature,
+    createFilteredRowModel,
+    createPaginatedRowModel,
+    createSortedRowModel,
     flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    useReactTable,
+    globalFilteringFeature,
+    metaHelper,
+    rowPaginationFeature,
+    rowSelectionFeature,
+    rowSortingFeature,
+    tableFeatures,
+    useTable,
 } from '@tanstack/react-table'
-import type { ColumnDef, PaginationState, RowData, RowSelectionState, SortingState, VisibilityState } from '@tanstack/react-table'
+import type {
+    Cell,
+    ColumnDef,
+    ColumnVisibilityState,
+    Header,
+    PaginationState,
+    RowData,
+    RowSelectionState,
+    SortingState,
+    Updater,
+} from '@tanstack/react-table'
 import {
     ArrowDown,
     ArrowUp,
     ArrowUpDown,
     Check,
     ChevronDown,
+    GripVertical,
     RotateCcw,
-    Rows3,
     SearchX,
     SlidersHorizontal,
     Trash2,
     X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
 
-declare module '@tanstack/react-table' {
-    interface ColumnMeta<TData extends RowData, TValue> {
-        className?: string
-    }
-}
+const tableConfigFeatures = tableFeatures({
+    columnFilteringFeature,
+    globalFilteringFeature,
+    columnVisibilityFeature,
+    columnOrderingFeature,
+    rowSortingFeature,
+    rowPaginationFeature,
+    rowSelectionFeature,
+    filteredRowModel: createFilteredRowModel(),
+    sortedRowModel: createSortedRowModel(),
+    paginatedRowModel: createPaginatedRowModel(),
+    columnMeta: metaHelper<{ className?: string }>(),
+})
 
-export type DataTableColumn<T> = {
+type TableFeaturesType = typeof tableConfigFeatures
+
+export type DataTableColumn<T extends RowData = any> = {
     key: string
     header: string
     render: (row: T) => React.ReactNode
@@ -65,10 +99,12 @@ export type DataTableColumn<T> = {
     accessor?: keyof T | ((row: T) => unknown)
 }
 
+export type VisibilityState = ColumnVisibilityState
+
 type DataTableState = {
     sorting: SortingState
     pagination: PaginationState
-    columnVisibility: VisibilityState
+    columnVisibility: ColumnVisibilityState
     rowSelection: RowSelectionState
     globalFilter: string
 }
@@ -80,7 +116,7 @@ export type BulkStatusOption = {
     value: string
 }
 
-export type DataTableProps<T> = {
+export type DataTableProps<T extends RowData = any> = {
     loading?: boolean
     columns: DataTableColumn<T>[]
     data: T[]
@@ -97,7 +133,9 @@ export type DataTableProps<T> = {
     enableRowSelection?: boolean
     selectionMode?: DataTableSelectionMode
     onRowSelectionChange?: (rowSelection: RowSelectionState) => void
+    onSelectionChange?: (selectedCount: number, selectedKeys: string[]) => void
     enableColumnVisibility?: boolean
+    enableColumnReordering?: boolean
     manualPagination?: boolean
     manualSorting?: boolean
     manualFiltering?: boolean
@@ -106,11 +144,121 @@ export type DataTableProps<T> = {
     onBulkStatusChange?: (selectedIds: string[], status: string) => void
     bulkStatusOptions?: BulkStatusOption[]
     bulkActionsSlot?: (selectedIds: string[], resetSelection: () => void) => React.ReactNode
-    toolbarSlot?: React.ReactNode
     density?: 'compact' | 'normal' | 'relaxed'
 }
 
-function DataTable<T>({
+function DraggableTableHeader<T extends RowData>({
+    header,
+    enableReordering,
+    isLast,
+    columnsDropdown,
+}: {
+    header: Header<TableFeaturesType, T, unknown>
+    enableReordering?: boolean
+    isLast?: boolean
+    columnsDropdown?: React.ReactNode
+}) {
+    const isAction = header.column.id === 'action' || header.column.id === 'actions'
+    const canReorder = enableReordering && !isAction
+
+    const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
+        id: header.column.id,
+        disabled: !canReorder,
+    })
+
+    const style: CSSProperties = {
+        opacity: isDragging ? 0.75 : 1,
+        position: 'relative',
+        transform: CSS.Translate.toString(transform),
+        transition,
+        whiteSpace: 'nowrap',
+        zIndex: isDragging ? 20 : 0,
+    }
+
+    const canSort = header.column.getCanSort()
+    const sortState = header.column.getIsSorted()
+    const headerLabel = flexRender(header.column.columnDef.header, header.getContext())
+    const className = header.column.columnDef.meta?.className
+
+    return (
+        <TableHead
+            ref={setNodeRef}
+            style={style}
+            className={cn(className, isDragging && 'bg-primary/90 shadow-md ring-1 ring-primary-foreground/20')}
+        >
+            {header.isPlaceholder ? null : (
+                <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                    <div className="flex items-center gap-1 min-w-0">
+                        {canReorder && (
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center size-5 -ml-1 text-primary-foreground/70 hover:text-primary-foreground cursor-grab active:cursor-grabbing p-0 transition-opacity select-none rounded hover:bg-white/10"
+                                {...attributes}
+                                {...listeners}
+                                aria-label={`Drag to reorder ${String(headerLabel)} column`}
+                            >
+                                <GripVertical className="size-3.5" aria-hidden="true" />
+                            </button>
+                        )}
+                        {canSort ? (
+                            <button
+                                type="button"
+                                onClick={header.column.getToggleSortingHandler()}
+                                className="flex items-center gap-1 font-semibold text-inherit cursor-pointer select-none truncate"
+                                aria-label={`Sort by ${String(headerLabel)}`}
+                            >
+                                <span className="truncate">{headerLabel}</span>
+                                {sortState === 'desc' ? (
+                                    <ArrowDown className="size-3.5 shrink-0" />
+                                ) : sortState === 'asc' ? (
+                                    <ArrowUp className="size-3.5 shrink-0" />
+                                ) : (
+                                    <ArrowUpDown className="size-3.5 shrink-0 opacity-60" />
+                                )}
+                            </button>
+                        ) : (
+                            <span className="font-semibold truncate">{headerLabel}</span>
+                        )}
+                    </div>
+                    {isLast && columnsDropdown && <div className="ml-auto shrink-0 pl-2">{columnsDropdown}</div>}
+                </div>
+            )}
+        </TableHead>
+    )
+}
+
+function DragAlongCell<T extends RowData>({
+    cell,
+    enableReordering,
+}: {
+    cell: Cell<TableFeaturesType, T, unknown>
+    enableReordering?: boolean
+}) {
+    const { isDragging, setNodeRef, transform, transition } = useSortable({
+        id: cell.column.id,
+        disabled: !enableReordering,
+    })
+
+    const style: CSSProperties = {
+        opacity: isDragging ? 0.75 : 1,
+        position: 'relative',
+        transform: CSS.Translate.toString(transform),
+        transition,
+        zIndex: isDragging ? 15 : 0,
+    }
+
+    return (
+        <TableCell
+            ref={setNodeRef}
+            style={style}
+            className={cn(cell.column.columnDef.meta?.className, isDragging && 'bg-accent/40 shadow-xs')}
+        >
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+        </TableCell>
+    )
+}
+
+function DataTable<T extends RowData = any>({
     loading = false,
     columns,
     data,
@@ -127,7 +275,9 @@ function DataTable<T>({
     enableRowSelection = true,
     selectionMode = 'multiple',
     onRowSelectionChange,
+    onSelectionChange,
     enableColumnVisibility = true,
+    enableColumnReordering = true,
     manualPagination = true,
     manualSorting = true,
     manualFiltering = true,
@@ -136,14 +286,13 @@ function DataTable<T>({
     onBulkStatusChange,
     bulkStatusOptions,
     bulkActionsSlot,
-    toolbarSlot,
     density: initialDensity = 'normal',
 }: DataTableProps<T>) {
     const mergeSearch = useSearchParams()
     const selectionEnabled = selectionMode !== 'none' || enableRowSelection
     const isMultiSelect = selectionMode === 'multiple' || (selectionMode === 'none' && enableRowSelection)
     const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false)
-    const [density, setDensity] = useState<'compact' | 'normal' | 'relaxed'>(initialDensity)
+    const density = initialDensity
 
     const defaultGetRowId = useMemo(() => {
         if (getRowId) return getRowId
@@ -218,17 +367,59 @@ function DataTable<T>({
         setInternalState(nextState)
     }
 
-    const columnDefs = useMemo<ColumnDef<T, unknown>[]>(
+    const [columnOrder, setColumnOrder] = useState<string[]>(() => columns.map((col) => col.key))
+
+    useEffect(() => {
+        setColumnOrder((prev) => {
+            const currentKeys = columns.map((col) => col.key)
+            const newOrder = prev.filter((key) => currentKeys.includes(key))
+            for (const key of currentKeys) {
+                if (!newOrder.includes(key)) {
+                    newOrder.push(key)
+                }
+            }
+            return newOrder
+        })
+    }, [columns])
+
+    const dndId = useId()
+    const sensors = useSensors(
+        useSensor(MouseSensor, {
+            activationConstraint: {
+                distance: 4,
+            },
+        }),
+        useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 150,
+                tolerance: 5,
+            },
+        }),
+        useSensor(KeyboardSensor, {}),
+    )
+
+    function handleDragEnd(event: DragEndEvent) {
+        const { active, over } = event
+        if (active && over && active.id !== over.id) {
+            setColumnOrder((order) => {
+                const oldIndex = order.indexOf(active.id as string)
+                const newIndex = order.indexOf(over.id as string)
+                return arrayMove(order, oldIndex, newIndex)
+            })
+        }
+    }
+
+    const columnDefs = useMemo<ColumnDef<TableFeaturesType, T, unknown>[]>(
         () =>
             columns.map((col) => ({
                 id: col.key,
-                accessorFn: (row) => {
+                accessorFn: (row: T) => {
                     if (typeof col.accessor === 'function') {
                         return col.accessor(row)
                     }
 
                     if (typeof col.accessor === 'string') {
-                        return row[col.accessor as keyof T]
+                        return (row as Record<string, unknown>)[col.accessor as string]
                     }
 
                     return (row as Record<string, unknown>)[col.key] ?? undefined
@@ -242,38 +433,39 @@ function DataTable<T>({
         [columns],
     )
 
-    const table = useReactTable<T>({
+    const table = useTable({
+        features: tableConfigFeatures,
         data,
         columns: columnDefs,
-        getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: manualFiltering ? undefined : getFilteredRowModel(),
-        getPaginationRowModel: manualPagination ? undefined : getPaginationRowModel(),
-        getSortedRowModel: manualSorting ? undefined : getSortedRowModel(),
         state: {
             sorting: resolvedState.sorting,
             pagination: resolvedState.pagination,
             columnVisibility: resolvedState.columnVisibility,
             rowSelection: resolvedState.rowSelection,
             globalFilter: resolvedState.globalFilter,
+            columnOrder,
         },
-        onSortingChange: (updater) => {
+        onColumnOrderChange: setColumnOrder,
+        onSortingChange: (updater: Updater<SortingState>) => {
             const nextSorting = typeof updater === 'function' ? updater(resolvedState.sorting) : updater
             updateState({ sorting: nextSorting })
         },
-        onPaginationChange: (updater) => {
+        onPaginationChange: (updater: Updater<PaginationState>) => {
             const nextPagination = typeof updater === 'function' ? updater(resolvedState.pagination) : updater
             updateState({ pagination: nextPagination })
         },
-        onColumnVisibilityChange: (updater) => {
+        onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
             const nextVisibility = typeof updater === 'function' ? updater(resolvedState.columnVisibility) : updater
             updateState({ columnVisibility: nextVisibility })
         },
-        onRowSelectionChange: (updater) => {
+        onRowSelectionChange: (updater: Updater<RowSelectionState>) => {
             const nextSelection = typeof updater === 'function' ? updater(resolvedState.rowSelection) : updater
             updateState({ rowSelection: nextSelection })
             onRowSelectionChange?.(nextSelection)
+            const keys = Object.keys(nextSelection).filter((k) => nextSelection[k])
+            onSelectionChange?.(keys.length, keys)
         },
-        onGlobalFilterChange: (value) => updateState({ globalFilter: value }),
+        onGlobalFilterChange: (value: string) => updateState({ globalFilter: value }),
         manualPagination,
         manualSorting,
         manualFiltering,
@@ -290,6 +482,7 @@ function DataTable<T>({
         table.resetRowSelection()
         updateState({ rowSelection: {} })
         onRowSelectionChange?.({})
+        onSelectionChange?.(0, [])
     }
 
     if (loading) {
@@ -433,7 +626,10 @@ function DataTable<T>({
 
     const hideableColumns = table
         .getAllLeafColumns()
-        .filter((column) => typeof column.accessorFn !== 'undefined' && column.getCanHide() && column.id !== 'action' && column.id !== '_select')
+        .filter(
+            (column) =>
+                typeof column.accessorFn !== 'undefined' && column.getCanHide() && column.id !== 'action' && column.id !== '_select',
+        )
 
     const visibleHideableCount = hideableColumns.filter((c) => c.getIsVisible()).length
 
@@ -444,224 +640,141 @@ function DataTable<T>({
               ? '[&_td]:py-4 [&_td]:px-4 [&_th]:py-3.5 [&_th]:px-4 text-sm'
               : '[&_td]:py-2.5 [&_td]:px-3.5 [&_th]:py-2.5 [&_th]:px-3.5 text-sm'
 
-    return (
-        <div className="flex flex-col gap-3 w-full">
-            {/* Table Utility & Quick Visibility Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-muted/30 border border-border/70 rounded-xl px-3.5 py-2.5">
-                {/* Left: Quick Column Toggles ("select and deselect items visualizing now") */}
-                <div className="flex items-center flex-wrap gap-1.5 min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground mr-1 shrink-0 select-none">
-                        <SlidersHorizontal className="size-3.5 text-primary" />
-                        <span>Columns:</span>
-                    </div>
-
-                    {enableColumnVisibility &&
-                        hideableColumns.map((col) => {
-                            const isVisible = col.getIsVisible()
-                            const colDef = columns.find((c) => c.key === col.id)
-                            const label = colDef?.header ?? col.id
-                            return (
-                                <button
-                                    key={col.id}
-                                    type="button"
-                                    onClick={() => col.toggleVisibility(!isVisible)}
-                                    className={cn(
-                                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer border select-none',
-                                        isVisible
-                                            ? 'bg-card text-foreground border-border/80 shadow-2xs hover:border-primary/40 hover:text-primary'
-                                            : 'bg-muted/40 text-muted-foreground/50 border-dashed border-border/60 hover:bg-muted/80 line-through opacity-70',
-                                    )}
-                                    title={isVisible ? `Click to hide ${label}` : `Click to show ${label}`}
-                                >
-                                    <span
-                                        className={cn(
-                                            'size-1.5 rounded-full shrink-0 transition-colors',
-                                            isVisible ? 'bg-primary' : 'bg-muted-foreground/30',
-                                        )}
-                                    />
-                                    <span>{label}</span>
-                                </button>
-                            )
-                        })}
-
-                    {enableColumnVisibility && visibleHideableCount < hideableColumns.length ? (
-                        <Button
-                            variant="ghost"
-                            size="xs"
-                            onClick={() => table.toggleAllColumnsVisible(true)}
-                            className="h-6 px-2 text-[11px] text-primary hover:text-primary font-medium flex items-center gap-1 cursor-pointer"
-                        >
-                            <RotateCcw className="size-3" />
-                            Show all
-                        </Button>
-                    ) : enableColumnVisibility && hideableColumns.length > 3 ? (
-                        <Button
-                            variant="ghost"
-                            size="xs"
-                            onClick={() => {
-                                hideableColumns.forEach((col, idx) => {
-                                    if (idx > 2) col.toggleVisibility(false)
-                                })
-                            }}
-                            className="h-6 px-1.5 text-[11px] text-muted-foreground hover:text-foreground font-normal"
-                        >
-                            Minimal
-                        </Button>
-                    ) : null}
-                </div>
-
-                {/* Right: Active Selection Counter & Density Selector & Slot */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                    {/* Active Selection Pill */}
-                    {selectionEnabled && selectedCount > 0 && (
-                        <div className="flex items-center gap-2 text-xs bg-primary/10 text-foreground border border-primary/30 px-3 py-1 rounded-lg">
-                            <span className="flex size-4.5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
-                                {selectedCount}
+    const columnsDropdown =
+        enableColumnVisibility && hideableColumns.length > 0 ? (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-primary-foreground/30 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground text-xs font-semibold normal-case tracking-normal shadow-sm transition-colors cursor-pointer select-none"
+                        title="Toggle visible columns"
+                        aria-label="Toggle visible columns"
+                    >
+                        <SlidersHorizontal className="size-3.5 shrink-0" />
+                        {visibleHideableCount < hideableColumns.length && (
+                            <span className="flex size-4 items-center justify-center rounded-full bg-primary-foreground text-primary text-[10px] font-bold">
+                                {hideableColumns.length - visibleHideableCount}
                             </span>
-                            <span className="font-medium">
-                                of {data.length} selected
-                            </span>
-                            <button
-                                type="button"
-                                onClick={resetSelection}
-                                className="text-primary hover:underline font-semibold cursor-pointer ml-1"
+                        )}
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 max-h-72 overflow-y-auto">
+                    <DropdownMenuLabel className="text-[11px] text-muted-foreground uppercase font-semibold">
+                        Toggle Columns
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {hideableColumns.map((col) => {
+                        const colDef = columns.find((c) => c.key === col.id)
+                        const label = colDef?.header ?? col.id
+                        return (
+                            <DropdownMenuCheckboxItem
+                                key={col.id}
+                                checked={col.getIsVisible()}
+                                onCheckedChange={(val) => col.toggleVisibility(!!val)}
+                                className="text-xs cursor-pointer capitalize"
                             >
-                                Clear
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Table Density Selector */}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-8 gap-1.5 text-xs font-medium border-border/80 bg-card hover:bg-muted"
-                                title="Change row density"
-                            >
-                                <Rows3 className="size-3.5 text-muted-foreground" />
-                                <span className="capitalize">{density}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-32">
-                            <DropdownMenuLabel className="text-[11px] text-muted-foreground uppercase font-semibold">
-                                Row Spacing
-                            </DropdownMenuLabel>
+                                {label}
+                            </DropdownMenuCheckboxItem>
+                        )
+                    })}
+                    {visibleHideableCount < hideableColumns.length && (
+                        <>
                             <DropdownMenuSeparator />
-                            {(['compact', 'normal', 'relaxed'] as const).map((d) => (
-                                <DropdownMenuItem
-                                    key={d}
-                                    onClick={() => setDensity(d)}
-                                    className="text-xs cursor-pointer capitalize flex items-center justify-between"
-                                >
-                                    <span>{d}</span>
-                                    {density === d && <Check className="size-3 text-primary" />}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                            <DropdownMenuItem
+                                onClick={() => table.toggleAllColumnsVisible(true)}
+                                className="text-xs text-primary font-medium cursor-pointer justify-center"
+                            >
+                                <RotateCcw className="size-3 mr-1" />
+                                Show all ({hideableColumns.length})
+                            </DropdownMenuItem>
+                        </>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        ) : null
 
-                    {toolbarSlot}
-                </div>
-            </div>
-
+    return (
+        <div className="flex flex-col gap-4 w-full">
             {/* Table Container */}
             <div className="overflow-x-auto rounded-lg border border-border">
-                <Table className={cn('w-full', densityClass)}>
-                    <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th:first-child]:rounded-tl-md [&_th:last-child]:rounded-tr-md">
-                        <TableRow className="hover:bg-transparent border-0">
-                            {selectionEnabled && (
-                                <TableHead className="w-10 text-center">
-                                    {isMultiSelect ? (
-                                        <div className="flex items-center justify-center">
-                                            <Checkbox
-                                                aria-label="Select all rows on this page"
-                                                checked={
-                                                    table.getIsAllPageRowsSelected()
-                                                        ? true
-                                                        : table.getIsSomePageRowsSelected()
-                                                          ? 'indeterminate'
-                                                          : false
-                                                }
-                                                onCheckedChange={(val) => table.toggleAllPageRowsSelected(!!val)}
-                                                className="border-primary-foreground/40 bg-primary/20 data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary data-[state=indeterminate]:bg-primary-foreground data-[state=indeterminate]:text-primary"
-                                            />
-                                        </div>
-                                    ) : null}
-                                </TableHead>
-                            )}
-                            {table.getHeaderGroups().map((headerGroup) =>
-                                headerGroup.headers.map((header) => {
-                                    const canSort = header.column.getCanSort()
-                                    const sortState = header.column.getIsSorted()
-                                    const headerLabel = flexRender(header.column.columnDef.header, header.getContext())
-                                    const className = header.column.columnDef.meta?.className
-
-                                    return (
-                                        <TableHead key={header.id} className={className}>
-                                            {header.isPlaceholder ? null : (
-                                                <div className="flex items-center gap-2">
-                                                    {canSort ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={header.column.getToggleSortingHandler()}
-                                                            className="flex items-center gap-1 font-semibold text-inherit cursor-pointer select-none"
-                                                            aria-label={`Sort by ${String(headerLabel)}`}
-                                                        >
-                                                            <span>{headerLabel}</span>
-                                                            {sortState === 'desc' ? (
-                                                                <ArrowDown className="size-3.5" />
-                                                            ) : sortState === 'asc' ? (
-                                                                <ArrowUp className="size-3.5" />
-                                                            ) : (
-                                                                <ArrowUpDown className="size-3.5 opacity-60" />
-                                                            )}
-                                                        </button>
-                                                    ) : (
-                                                        <span>{headerLabel}</span>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </TableHead>
-                                    )
-                                }),
-                            )}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {rows.map((row) => {
-                            const isSelected = row.getIsSelected()
-                            return (
-                                <TableRow
-                                    key={row.id}
-                                    data-state={isSelected ? 'selected' : undefined}
-                                    className={cn(isSelected ? 'bg-primary/5 hover:bg-primary/10 data-[state=selected]:bg-primary/10' : undefined)}
-                                >
-                                    {selectionEnabled && (
-                                        <TableCell className="w-10 text-center">
+                <DndContext
+                    id={dndId}
+                    collisionDetection={closestCenter}
+                    modifiers={[restrictToHorizontalAxis]}
+                    onDragEnd={handleDragEnd}
+                    sensors={sensors}
+                >
+                    <Table className={cn('w-full', densityClass)}>
+                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th:first-child]:rounded-tl-md [&_th:last-child]:rounded-tr-md">
+                            <TableRow className="hover:bg-transparent border-0">
+                                {selectionEnabled && (
+                                    <TableHead className="w-10 text-center">
+                                        {isMultiSelect ? (
                                             <div className="flex items-center justify-center">
                                                 <Checkbox
-                                                    aria-label={`Select row ${row.id}`}
-                                                    checked={isSelected}
-                                                    onCheckedChange={(val) => row.toggleSelected(!!val)}
+                                                    aria-label="Select all rows on this page"
+                                                    checked={
+                                                        table.getIsAllPageRowsSelected()
+                                                            ? true
+                                                            : table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+                                                              ? 'indeterminate'
+                                                              : false
+                                                    }
+                                                    onCheckedChange={(val) => table.toggleAllPageRowsSelected(!!val)}
+                                                    className="border-primary-foreground/40 bg-primary/20 data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary data-[state=indeterminate]:bg-primary-foreground data-[state=indeterminate]:text-primary"
                                                 />
                                             </div>
-                                        </TableCell>
-                                    )}
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell
-                                            key={cell.id}
-                                            className={cell.column.columnDef.meta?.className}
-                                        >
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            )
-                        })}
-                    </TableBody>
-                </Table>
+                                        ) : null}
+                                    </TableHead>
+                                )}
+                                {table.getHeaderGroups().map((headerGroup) => (
+                                    <SortableContext key={headerGroup.id} items={columnOrder} strategy={horizontalListSortingStrategy}>
+                                        {headerGroup.headers.map((header, idx) => (
+                                            <DraggableTableHeader
+                                                key={header.id}
+                                                header={header}
+                                                enableReordering={enableColumnReordering}
+                                                isLast={idx === headerGroup.headers.length - 1}
+                                                columnsDropdown={columnsDropdown}
+                                            />
+                                        ))}
+                                    </SortableContext>
+                                ))}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {rows.map((row) => {
+                                const isSelected = row.getIsSelected()
+                                return (
+                                    <TableRow
+                                        key={row.id}
+                                        data-state={isSelected ? 'selected' : undefined}
+                                        className={cn(
+                                            isSelected ? 'bg-primary/5 hover:bg-primary/10 data-[state=selected]:bg-primary/10' : undefined,
+                                        )}
+                                    >
+                                        {selectionEnabled && (
+                                            <TableCell className="w-10 text-center">
+                                                <div className="flex items-center justify-center">
+                                                    <Checkbox
+                                                        aria-label={`Select row ${row.id}`}
+                                                        checked={isSelected}
+                                                        onCheckedChange={(val) => row.toggleSelected(!!val)}
+                                                    />
+                                                </div>
+                                            </TableCell>
+                                        )}
+                                        <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+                                            {row.getVisibleCells().map((cell) => (
+                                                <DragAlongCell key={cell.id} cell={cell} enableReordering={enableColumnReordering} />
+                                            ))}
+                                        </SortableContext>
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
+                </DndContext>
             </div>
 
             {/* Pagination and Limit Footer */}
@@ -688,9 +801,7 @@ function DataTable<T>({
                         <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold">
                             {selectedCount}
                         </span>
-                        <span className="text-xs font-semibold text-foreground whitespace-nowrap">
-                            Selected
-                        </span>
+                        <span className="text-xs font-semibold text-foreground whitespace-nowrap">Selected</span>
                     </div>
 
                     {bulkStatusOptions && bulkStatusOptions.length > 0 && onBulkStatusChange && (
@@ -740,7 +851,9 @@ function DataTable<T>({
                             </Button>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete {selectedCount} selected {noun}?</AlertDialogTitle>
+                                    <AlertDialogTitle>
+                                        Delete {selectedCount} selected {noun}?
+                                    </AlertDialogTitle>
                                     <AlertDialogDescription>
                                         This will permanently remove the selected {noun} from the system. This action cannot be undone.
                                     </AlertDialogDescription>
@@ -785,7 +898,7 @@ type DataTableFooterProps = {
     limit: number
     total: number
     onPageChange: (page: number) => void
-    onLimitChange: (limit) => void
+    onLimitChange: (limit: number) => void
     limitOptions?: number[]
     noun?: string
 }

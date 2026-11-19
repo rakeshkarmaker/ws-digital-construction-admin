@@ -66,6 +66,7 @@ export function SearchInput({
         <div
             className={cn(
                 'relative flex items-center w-full h-10 rounded-lg border border-input bg-background transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background',
+                props.disabled && 'opacity-60 cursor-not-allowed bg-muted/40 pointer-events-none',
                 className,
             )}
         >
@@ -81,7 +82,7 @@ export function SearchInput({
                 className="w-full h-full bg-transparent px-9 pr-10 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 {...props}
             />
-            {localValue && (
+            {localValue && !props.disabled && (
                 <button
                     type="button"
                     onClick={handleClear}

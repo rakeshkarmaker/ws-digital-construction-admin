@@ -6,6 +6,8 @@ import { useSearchParams } from '@/hooks/use-search-params'
 import { applyFilters, applySearch, paginate } from '@/lib/apply-filters'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FilterState } from '@/components/shared/searching'
+import type { Inventory } from '@/types/inventory'
+import { toast } from 'sonner'
 import * as z from 'zod'
 
 const searchSchema = z.object({
@@ -23,7 +25,11 @@ export const Route = createFileRoute('/__main/inventory')({
 function RouteComponent() {
     const queryClient = useQueryClient()
 
-    const { data: response, isLoading, isFetching } = useQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+    } = useQuery({
         queryKey: ['inventory'],
         queryFn: () => inventoryApi.list(),
     })
@@ -51,6 +57,23 @@ function RouteComponent() {
         mutationFn: (id: number) => inventoryApi.update(id, { availableStock: 200 }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['inventory'] })
+            toast.success('Restock completed successfully')
+        },
+    })
+
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => inventoryApi.delete(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['inventory'] })
+            toast.success('Item deleted successfully')
+        },
+    })
+
+    const updateMutation = useMutation({
+        mutationFn: ({ id, data }: { id: number; data: Partial<Inventory> }) => inventoryApi.update(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['inventory'] })
+            toast.success('Item updated successfully')
         },
     })
 
@@ -58,9 +81,17 @@ function RouteComponent() {
         restockMutation.mutate(id)
     }
 
+    const handleDelete = (id: number) => {
+        deleteMutation.mutate(id)
+    }
+
+    const handleEdit = (item: Inventory) => {
+        updateMutation.mutate({ id: item.id, data: item })
+    }
+
     const handleExport = () => {
-        // In a real app, this would export the data
         console.log('Exporting inventory data...')
+        toast.info('Exporting inventory data...')
     }
 
     const filteredInventory = useMemo(() => {
@@ -83,6 +114,8 @@ function RouteComponent() {
             onFiltersChange={setFilters}
             onResetSearch={resetSearch}
             onRestock={handleRestock}
+            onDelete={handleDelete}
+            onEdit={handleEdit}
             onExport={handleExport}
             isLoading={isLoading || isFetching}
         />

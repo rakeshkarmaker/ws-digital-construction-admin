@@ -86,6 +86,12 @@ export const MODULES = {
         description: 'Send order, promotion, and storefront notification campaigns.',
         permissions: ['read', 'create', 'update', 'delete'] as const,
     },
+    subscriptions: {
+        title: 'Subscriptions',
+        path: '/subscriptions',
+        description: 'Manage subscription plans, pricing, and subscriber access.',
+        permissions: ['read', 'create', 'update', 'delete'] as const,
+    },
     settings: {
         title: 'Settings',
         path: '/settings',

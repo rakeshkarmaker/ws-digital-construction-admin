@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 
 export type FilterCondition = string
 
@@ -38,9 +39,10 @@ export interface FilterBuilderProps {
     options: FilterOption[]
     filters: FilterState[]
     onFiltersChange: (filters: FilterState[]) => void
+    disabled?: boolean
 }
 
-export function FilterBuilder({ options, filters, onFiltersChange }: FilterBuilderProps) {
+export function FilterBuilder({ options, filters, onFiltersChange, disabled }: FilterBuilderProps) {
     // -----------------------------------------------------------------------
     // Handlers — defined once at the top level, not inside .map()
     // -----------------------------------------------------------------------
@@ -97,25 +99,27 @@ export function FilterBuilder({ options, filters, onFiltersChange }: FilterBuild
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center gap-2', disabled && 'opacity-60 cursor-not-allowed pointer-events-none')}>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-8 border-dashed">
+                    <Button variant="outline" size="sm" className="h-8 border-dashed" disabled={disabled}>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Filter
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[200px]">
-                    {options.map((option) => {
-                        const Icon = option.icon
-                        return (
-                            <DropdownMenuItem key={option.id} onClick={() => handleAddFilter(option.id)}>
-                                {Icon && <Icon className="mr-2 h-4 w-4 text-muted-foreground" />}
-                                {option.label}
-                            </DropdownMenuItem>
-                        )
-                    })}
-                </DropdownMenuContent>
+                {!disabled && (
+                    <DropdownMenuContent align="start" className="w-[200px]">
+                        {options.map((option) => {
+                            const Icon = option.icon
+                            return (
+                                <DropdownMenuItem key={option.id} onClick={() => handleAddFilter(option.id)}>
+                                    {Icon && <Icon className="mr-2 h-4 w-4 text-muted-foreground" />}
+                                    {option.label}
+                                </DropdownMenuItem>
+                            )
+                        })}
+                    </DropdownMenuContent>
+                )}
             </DropdownMenu>
 
             {filters.map((filter) => {
@@ -285,6 +289,7 @@ export function FilterBuilder({ options, filters, onFiltersChange }: FilterBuild
                     size="sm"
                     className="h-8 px-2 lg:px-3 text-muted-foreground hover:text-foreground"
                     onClick={clearFilters}
+                    disabled={disabled}
                 >
                     <FilterX className="mr-2 h-4 w-4" />
                     Clear

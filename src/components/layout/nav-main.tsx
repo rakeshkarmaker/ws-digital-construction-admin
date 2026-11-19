@@ -20,17 +20,12 @@ import type { AdminUser } from '@/types/user'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
     BarChart3,
-    Box,
     ChevronRight,
-    CreditCard,
     LayoutDashboard,
     Package,
-    Percent,
     Settings,
     ShoppingBag,
-    Tags,
     UsersRound,
-    Bell,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -72,19 +67,9 @@ const NAV_SECTIONS: NavSection[] = [
                         icon: Package,
                     },
                     {
-                        title: 'Categories',
-                        url: '/categories',
-                        icon: Tags,
-                    },
-                    {
-                        title: 'Inventory Stock',
+                        title: 'Inventory',
                         url: '/inventory',
-                        icon: Box,
-                    },
-                    {
-                        title: 'Dynamic Pricing',
-                        url: '/dynamic-pricing',
-                        icon: Percent,
+                        icon: Package,
                     },
                 ],
             },
@@ -97,11 +82,6 @@ const NAV_SECTIONS: NavSection[] = [
                         title: 'Orders List',
                         url: '/orders',
                         icon: ShoppingBag,
-                    },
-                    {
-                        title: 'Payments & Settlement',
-                        url: '/payments',
-                        icon: CreditCard,
                     },
                 ],
             },
@@ -120,11 +100,6 @@ const NAV_SECTIONS: NavSection[] = [
                         url: '/reports',
                         icon: BarChart3,
                     },
-                    {
-                        title: 'Sales Overview',
-                        url: '/',
-                        icon: LayoutDashboard,
-                    },
                 ],
             },
         ],
@@ -141,16 +116,6 @@ const NAV_SECTIONS: NavSection[] = [
                         title: 'User Accounts',
                         url: '/user-management',
                         icon: UsersRound,
-                    },
-                    {
-                        title: 'Notification Center',
-                        url: '/notifications',
-                        icon: Bell,
-                    },
-                    {
-                        title: 'Store Settings',
-                        url: '/settings',
-                        icon: Settings,
                     },
                 ],
             },

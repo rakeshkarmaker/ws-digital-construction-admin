@@ -13,6 +13,9 @@ const config = defineConfig({
         port: 3000,
         allowedHosts: true,
     },
+    optimizeDeps: {
+        include: ['react-is'],
+    },
     plugins: [devtools(), tailwindcss(), tanstackRouter({ target: 'react', autoCodeSplitting: true }), viteReact()],
 })
 
