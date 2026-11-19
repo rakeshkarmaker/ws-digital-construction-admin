@@ -7,7 +7,10 @@ import { useMemo, useState } from 'react'
 import * as z from 'zod'
 import { useAppForm } from '@/components/shared/forms/form-context'
 import type { Category } from '@/types/category'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
 export const categorySchema = z.object({
@@ -109,42 +112,78 @@ export function CategoriesUI({
                 key: 'status',
                 header: 'Status',
                 render: (c) => (
-                    <span
+                    <Badge
+                        variant="outline"
                         className={
-                            c.status === 'Active' ? 'text-success font-semibold text-sm' : 'text-muted-foreground font-semibold text-sm'
+                            c.status === 'Active'
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-success/10 text-success border-success/20'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-muted text-muted-foreground border-border/80'
                         }
                     >
+                        <span
+                            className={cn(
+                                'size-1.5 rounded-full',
+                                c.status === 'Active' ? 'bg-success animate-pulse' : 'bg-muted-foreground',
+                            )}
+                            aria-hidden="true"
+                        />
                         {c.status}
-                    </span>
+                    </Badge>
                 ),
             },
             {
                 key: 'action',
                 header: 'Action',
                 render: (c) => (
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => openView(c)}
-                            className="p-2 rounded-full bg-info/10 text-info hover:bg-info/20 transition-colors"
-                            aria-label="View category"
-                        >
-                            <Eye className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => openEdit(c)}
-                            className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                            aria-label="Edit category"
-                        >
-                            <Pencil className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => handleDelete(c)}
-                            className="p-2 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
-                            aria-label="Delete category"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    </div>
+                    <TooltipProvider delayDuration={200}>
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-info/10 text-info hover:bg-info/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openView(c)}
+                                        aria-label={`View category ${c.name}`}
+                                    >
+                                        <Eye className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">View details</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openEdit(c)}
+                                        aria-label={`Edit category ${c.name}`}
+                                    >
+                                        <Pencil className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Edit category</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => handleDelete(c)}
+                                        aria-label={`Delete category ${c.name}`}
+                                    >
+                                        <Trash2 className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Delete category</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 ),
             },
         ],

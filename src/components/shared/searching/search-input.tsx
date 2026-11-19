@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useSearchParams } from '@/hooks/use-search-params'
 import { cn } from '@/lib/utils'
 import { Search, X } from 'lucide-react'
@@ -83,14 +84,16 @@ export function SearchInput({
                 {...props}
             />
             {localValue && !props.disabled && (
-                <button
+                <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={handleClear}
                     aria-label="Clear search"
-                    className="absolute right-3 flex items-center justify-center text-muted-foreground hover:text-foreground focus:outline-none"
+                    className="absolute right-2 text-muted-foreground hover:text-foreground size-6 rounded-md"
                 >
-                    <X className="h-4 w-4" />
-                </button>
+                    <X className="h-3.5 w-3.5" />
+                </Button>
             )}
         </div>
     )

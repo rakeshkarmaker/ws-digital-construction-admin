@@ -8,7 +8,10 @@ import { useMemo, useState } from 'react'
 import * as z from 'zod'
 import { useAppForm } from '@/components/shared/forms/form-context'
 import type { DynamicPricing } from '@/types/dynamic-pricing'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
 export const dynamicPricingSchema = z.object({
@@ -156,40 +159,75 @@ export function DynamicPricingUI({
                 key: 'status',
                 header: 'STATUS',
                 render: (d) => (
-                    <span
-                        className={d.status === 'Active' ? 'text-success font-semibold text-sm' : 'text-destructive font-semibold text-sm'}
+                    <Badge
+                        variant="outline"
+                        className={
+                            d.status === 'Active'
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-success/10 text-success border-success/20'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-destructive/10 text-destructive border-destructive/20'
+                        }
                     >
+                        <span
+                            className={cn('size-1.5 rounded-full', d.status === 'Active' ? 'bg-success animate-pulse' : 'bg-destructive')}
+                            aria-hidden="true"
+                        />
                         {d.status}
-                    </span>
+                    </Badge>
                 ),
             },
             {
                 key: 'action',
                 header: 'ACTION',
                 render: (d) => (
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => openView(d)}
-                            className="p-2 rounded-full bg-info/10 text-info hover:bg-info/20 transition-colors"
-                            aria-label="View dynamic pricing"
-                        >
-                            <Eye className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => openEdit(d)}
-                            className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                            aria-label="Edit dynamic pricing"
-                        >
-                            <Pencil className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => handleDelete(d)}
-                            className="p-2 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
-                            aria-label="Delete dynamic pricing"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    </div>
+                    <TooltipProvider delayDuration={200}>
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-info/10 text-info hover:bg-info/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openView(d)}
+                                        aria-label={`View dynamic pricing ${d.productName}`}
+                                    >
+                                        <Eye className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">View details</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openEdit(d)}
+                                        aria-label={`Edit dynamic pricing ${d.productName}`}
+                                    >
+                                        <Pencil className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Edit rule</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => handleDelete(d)}
+                                        aria-label={`Delete dynamic pricing ${d.productName}`}
+                                    >
+                                        <Trash2 className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Delete rule</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 ),
             },
         ],

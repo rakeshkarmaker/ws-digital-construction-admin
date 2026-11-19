@@ -8,7 +8,10 @@ import { useMemo, useState } from 'react'
 import * as z from 'zod'
 import { useAppForm } from '@/components/shared/forms/form-context'
 import type { Order } from '@/types/order'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
 export const orderSchema = z.object({
@@ -149,59 +152,107 @@ export function OrdersUI({
                 key: 'paymentStatus',
                 header: 'PAYMENT STATUS',
                 render: (o) => (
-                    <span
+                    <Badge
+                        variant="outline"
                         className={
-                            o.paymentStatus === 'Paid' ? 'text-success font-semibold text-sm' : 'text-destructive font-semibold text-sm'
+                            o.paymentStatus === 'Paid'
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-success/10 text-success border-success/20'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-destructive/10 text-destructive border-destructive/20'
                         }
                     >
+                        <span
+                            className={cn(
+                                'size-1.5 rounded-full',
+                                o.paymentStatus === 'Paid' ? 'bg-success animate-pulse' : 'bg-destructive',
+                            )}
+                            aria-hidden="true"
+                        />
                         {o.paymentStatus}
-                    </span>
+                    </Badge>
                 ),
             },
             {
                 key: 'status',
                 header: 'STATUS',
-                render: (o) => (
-                    <span
-                        className={
-                            o.status === 'Delivered'
-                                ? 'text-success font-semibold text-sm'
-                                : o.status === 'Pending'
-                                  ? 'text-warning font-semibold text-sm'
-                                  : 'text-destructive font-semibold text-sm'
-                        }
-                    >
-                        {o.status}
-                    </span>
-                ),
+                render: (o) => {
+                    const isDelivered = o.status === 'Delivered'
+                    const isPending = o.status === 'Pending'
+                    return (
+                        <Badge
+                            variant="outline"
+                            className={
+                                isDelivered
+                                    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-success/10 text-success border-success/20'
+                                    : isPending
+                                      ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-warning/10 text-warning border-warning/20'
+                                      : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-destructive/10 text-destructive border-destructive/20'
+                            }
+                        >
+                            <span
+                                className={cn(
+                                    'size-1.5 rounded-full',
+                                    isDelivered ? 'bg-success animate-pulse' : isPending ? 'bg-warning animate-pulse' : 'bg-destructive',
+                                )}
+                                aria-hidden="true"
+                            />
+                            {o.status}
+                        </Badge>
+                    )
+                },
             },
             {
                 key: 'action',
                 header: 'ACTION',
                 render: (o) => (
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => openView(o)}
-                            className="p-2 rounded-full bg-info/10 text-info hover:bg-info/20 transition-colors"
-                            aria-label="View order"
-                        >
-                            <Eye className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => openEdit(o)}
-                            className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                            aria-label="Edit order"
-                        >
-                            <Pencil className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => handleDelete(o)}
-                            className="p-2 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
-                            aria-label="Delete order"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    </div>
+                    <TooltipProvider delayDuration={200}>
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-info/10 text-info hover:bg-info/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openView(o)}
+                                        aria-label={`View order #${o.id}`}
+                                    >
+                                        <Eye className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">View details</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => openEdit(o)}
+                                        aria-label={`Edit order #${o.id}`}
+                                    >
+                                        <Pencil className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Edit order</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="size-7.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                        onClick={() => handleDelete(o)}
+                                        aria-label={`Delete order #${o.id}`}
+                                    >
+                                        <Trash2 className="size-3.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">Delete order</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 ),
             },
         ],

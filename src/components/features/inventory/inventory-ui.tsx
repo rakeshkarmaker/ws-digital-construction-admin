@@ -5,7 +5,9 @@ import type { FilterState, FilterOption } from '@/components/shared/searching'
 import { Download, Box, Activity, Tag, Eye, Pencil, RotateCw, Trash2 } from 'lucide-react'
 import { useMemo, useCallback, useState } from 'react'
 import type { Inventory, InventoryStatus } from '@/types/inventory'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -193,13 +195,20 @@ export function InventoryUI({
                 key: 'status',
                 header: 'STATUS',
                 render: (i) => (
-                    <span
+                    <Badge
+                        variant="outline"
                         className={
-                            i.status === 'In stock' ? 'text-success font-semibold text-sm' : 'text-destructive font-semibold text-sm'
+                            i.status === 'In stock'
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-success/10 text-success border-success/20'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-destructive/10 text-destructive border-destructive/20'
                         }
                     >
+                        <span
+                            className={cn('size-1.5 rounded-full', i.status === 'In stock' ? 'bg-success animate-pulse' : 'bg-destructive')}
+                            aria-hidden="true"
+                        />
                         {i.status}
-                    </span>
+                    </Badge>
                 ),
             },
             {
@@ -207,51 +216,73 @@ export function InventoryUI({
                 header: 'ACTION',
                 render: (i) => {
                     return (
-                        <div className="flex items-center gap-1.5">
-                            {/* View / Eye Icon Button */}
-                            <button
-                                type="button"
-                                onClick={() => setViewingItem(i)}
-                                className="size-8 rounded-full flex items-center justify-center bg-info/10 text-info hover:bg-info/20 transition-colors cursor-pointer"
-                                title="View details"
-                                aria-label="View details"
-                            >
-                                <Eye className="size-3.5" />
-                            </button>
+                        <TooltipProvider delayDuration={200}>
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-7.5 rounded-full bg-info/10 text-info hover:bg-info/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                            onClick={() => setViewingItem(i)}
+                                            aria-label={`View details for ${i.name}`}
+                                        >
+                                            <Eye className="size-3.5" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">View details</TooltipContent>
+                                </Tooltip>
 
-                            {/* Edit / Pencil Icon Button */}
-                            <button
-                                type="button"
-                                onClick={() => openEdit(i)}
-                                className="size-8 rounded-full flex items-center justify-center bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
-                                title="Edit item"
-                                aria-label="Edit item"
-                            >
-                                <Pencil className="size-3.5" />
-                            </button>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-7.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                            onClick={() => openEdit(i)}
+                                            aria-label={`Edit ${i.name}`}
+                                        >
+                                            <Pencil className="size-3.5" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Edit item</TooltipContent>
+                                </Tooltip>
 
-                            {/* Restock Icon Button */}
-                            <button
-                                type="button"
-                                onClick={() => handleRestock(i)}
-                                className="size-8 rounded-full flex items-center justify-center bg-success/10 text-success hover:bg-success/20 transition-colors cursor-pointer"
-                                title="Restock item"
-                                aria-label="Restock item"
-                            >
-                                <RotateCw className="size-3.5" />
-                            </button>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-7.5 rounded-full bg-success/10 text-success hover:bg-success/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                            onClick={() => handleRestock(i)}
+                                            aria-label={`Restock ${i.name}`}
+                                        >
+                                            <RotateCw className="size-3.5" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Restock item</TooltipContent>
+                                </Tooltip>
 
-                            {/* Delete / Trash Icon Button */}
-                            <button
-                                type="button"
-                                onClick={() => setDeletingItem(i)}
-                                className="size-8 rounded-full flex items-center justify-center bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors cursor-pointer"
-                                title="Delete item"
-                                aria-label="Delete item"
-                            >
-                                <Trash2 className="size-3.5" />
-                            </button>
-                        </div>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="size-7.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                            onClick={() => setDeletingItem(i)}
+                                            aria-label={`Delete ${i.name}`}
+                                        >
+                                            <Trash2 className="size-3.5" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">Delete item</TooltipContent>
+                                </Tooltip>
+                            </div>
+                        </TooltipProvider>
                     )
                 },
             },
