@@ -239,7 +239,7 @@ function DraggableTableHeader<T extends RowData>({
                             </span>
                         )}
                     </div>
-                    {isLast && columnsDropdown && <div className="ml-auto shrink-0 pl-2">{columnsDropdown}</div>}
+                    {isLast && columnsDropdown && <div className="ml-auto shrink-0 pl-2 pr-1">{columnsDropdown}</div>}
                 </div>
             )}
         </TableHead>
@@ -667,7 +667,7 @@ function DataTable<T extends RowData = any>({
                     <button
                         type="button"
                         className={cn(
-                            'inline-flex items-center justify-center size-6.5 rounded-md border border-primary-foreground/30 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground text-xs font-semibold shadow-xs transition-colors cursor-pointer select-none',
+                            'relative inline-flex items-center justify-center size-7 rounded-md border border-primary-foreground/30 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground text-xs font-semibold shadow-xs transition-colors cursor-pointer select-none',
                             headerVariant === 'muted' && 'border-border/80 bg-background/90 hover:bg-muted text-foreground',
                         )}
                         title="Toggle visible columns"
@@ -677,8 +677,10 @@ function DataTable<T extends RowData = any>({
                         {visibleHideableCount < hideableColumns.length && (
                             <span
                                 className={cn(
-                                    'flex size-4 items-center justify-center rounded-full text-[10px] font-bold ml-1',
-                                    headerVariant === 'muted' ? 'bg-primary text-primary-foreground' : 'bg-primary-foreground text-primary',
+                                    'absolute -top-1.5 -right-1.5 flex min-w-4 h-4 px-0.5 items-center justify-center rounded-full text-[9px] font-bold shadow-xs select-none pointer-events-none ring-1.5 leading-none',
+                                    headerVariant === 'muted'
+                                        ? 'bg-primary text-primary-foreground ring-background'
+                                        : 'bg-background text-primary ring-primary',
                                 )}
                             >
                                 {hideableColumns.length - visibleHideableCount}
