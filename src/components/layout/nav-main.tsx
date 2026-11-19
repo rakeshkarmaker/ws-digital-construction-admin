@@ -1,8 +1,4 @@
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -18,15 +14,7 @@ import {
 import { hasRoutePermission } from '@/lib/permission'
 import type { AdminUser } from '@/types/user'
 import { Link, useRouterState } from '@tanstack/react-router'
-import {
-    BarChart3,
-    ChevronRight,
-    LayoutDashboard,
-    Package,
-    Settings,
-    ShoppingBag,
-    UsersRound,
-} from 'lucide-react'
+import { BarChart3, Briefcase, ChevronRight, LayoutDashboard, Package, Repeat, Settings, ShoppingBag, UsersRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 interface SubNavItem {
@@ -117,6 +105,16 @@ const NAV_SECTIONS: NavSection[] = [
                         url: '/user-management',
                         icon: UsersRound,
                     },
+                    {
+                        title: 'Providers',
+                        url: '/provider-management',
+                        icon: Briefcase,
+                    },
+                    {
+                        title: 'Subscriptions',
+                        url: '/subscriptions',
+                        icon: Repeat,
+                    },
                 ],
             },
         ],
@@ -160,9 +158,9 @@ export function NavMain({ user }: { user: AdminUser }) {
                                         ? pathname === '/'
                                         : pathname === item.url || (hasSubItems && pathname.startsWith(item.url))
 
-                                const isGroupOpen = hasSubItems && item.items?.some((sub) =>
-                                    sub.url === '/' ? pathname === '/' : pathname.startsWith(sub.url),
-                                )
+                                const isGroupOpen =
+                                    hasSubItems &&
+                                    item.items?.some((sub) => (sub.url === '/' ? pathname === '/' : pathname.startsWith(sub.url)))
 
                                 if (!hasSubItems) {
                                     return (
@@ -190,11 +188,7 @@ export function NavMain({ user }: { user: AdminUser }) {
                                         className="group/collapsible"
                                     >
                                         <SidebarMenuItem>
-                                            <SidebarMenuButton
-                                                asChild
-                                                tooltip={item.title}
-                                                isActive={pathname === item.url}
-                                            >
+                                            <SidebarMenuButton asChild tooltip={item.title} isActive={pathname === item.url}>
                                                 <Link to={item.url} onClick={() => setOpenMobile(false)}>
                                                     <Icon className="size-4 shrink-0" />
                                                     <span className="font-medium">{item.title}</span>
@@ -228,9 +222,7 @@ export function NavMain({ user }: { user: AdminUser }) {
                                                                         onClick={() => setOpenMobile(false)}
                                                                         className="flex items-center gap-2"
                                                                     >
-                                                                        {SubIcon && (
-                                                                            <SubIcon className="size-3.5 shrink-0 opacity-70" />
-                                                                        )}
+                                                                        {SubIcon && <SubIcon className="size-3.5 shrink-0 opacity-70" />}
                                                                         <span>{subItem.title}</span>
                                                                     </Link>
                                                                 </SidebarMenuSubButton>

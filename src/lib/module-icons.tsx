@@ -1,4 +1,18 @@
-import { LayoutDashboard, UsersRound, Settings, CreditCard, Bell, Package, Tags, ShoppingBag, Box, Percent, BarChart3, Repeat } from 'lucide-react'
+import {
+    LayoutDashboard,
+    UsersRound,
+    Settings,
+    CreditCard,
+    Bell,
+    Package,
+    Tags,
+    ShoppingBag,
+    Box,
+    Percent,
+    BarChart3,
+    Repeat,
+    Briefcase,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ModuleKey } from './module'
 
@@ -9,6 +23,7 @@ import type { ModuleKey } from './module'
 export const MODULE_ICONS: Record<ModuleKey, LucideIcon> = {
     dashboard: LayoutDashboard,
     'user-management': UsersRound,
+    'provider-management': Briefcase,
     payments: CreditCard,
     notifications: Bell,
     settings: Settings,

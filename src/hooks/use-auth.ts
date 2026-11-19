@@ -23,8 +23,7 @@ export function useSignIn() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: ({ email, password }: { email: string; password: string }) =>
-            authApi.signIn(email, password),
+        mutationFn: ({ email, password }: { email: string; password: string }) => authApi.signIn(email, password),
         onSuccess: (session: AuthSession) => {
             queryClient.setQueryData(QUERY_KEY, session)
         },

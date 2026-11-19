@@ -38,6 +38,12 @@ export const MODULES = {
         description: 'Review customer accounts, order activity, and account status.',
         permissions: ['read', 'create', 'update', 'delete'] as const,
     },
+    'provider-management': {
+        title: 'Provider Management',
+        path: '/provider-management',
+        description: 'Manage service providers, business profiles, and subscription tiers.',
+        permissions: ['read', 'create', 'update', 'delete'] as const,
+    },
     products: {
         title: 'Products',
         path: '/products',

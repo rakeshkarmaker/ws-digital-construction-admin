@@ -29,9 +29,10 @@ export type User = {
     name: string
     image: string
     email: string
-    phone: string
-    orders: number
-    role: 'User' | 'Moderator'
-    verification: 'Verified' | 'Unverified'
+    joinDate?: string
+    phone?: string
+    orders?: number
+    role?: 'User' | 'Moderator'
+    verification?: 'Verified' | 'Unverified'
     status: 'Active' | 'Suspended'
 }

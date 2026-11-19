@@ -4,11 +4,9 @@ import type { FilterState } from '@/components/shared/searching'
 import { useMemo } from 'react'
 import * as z from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { userApi, userKeys } from '@/api/users'
-import type { CreateUserInput } from '@/api/users'
-import { UserManagementUI } from '@/components/features/user-management'
-import type { User } from '@/types/user'
-import { toast } from 'sonner'
+import { providerApi } from '@/api/providers'
+import { ProviderManagementUI } from '@/components/features/provider-management'
+import { applyFilters, applySearch, paginate } from '@/lib/apply-filters'
 
 const searchSchema = z.object({
     page: z.number().catch(1).optional(),
@@ -27,6 +25,16 @@ function RouteComponent() {
     // 1. DATA FETCHING & STATE MANAGEMENT (The "Container" responsibilities)
     // ----------------------------------------------------------------------
     const queryClient = useQueryClient()
+
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+    } = useQuery({
+        queryKey: ['providers'],
+        queryFn: () => providerApi.list(),
+    })
+    const providers = response?.data ?? []
     const search = Route.useSearch()
     const mergeSearch = useSearchParams()
 
@@ -40,19 +48,6 @@ function RouteComponent() {
             return []
         }
     }, [search.filters])
-    const statusFilter = filters.find((filter) => filter.fieldId === 'status')?.value
-    const params = useMemo(
-        () => ({
-            page,
-            limit,
-            ...(searchQuery ? { search: searchQuery } : {}),
-            ...(statusFilter === 'Active' || statusFilter === 'Suspended'
-                ? { status: statusFilter === 'Active' ? ('ACTIVE' as const) : ('SUSPENDED' as const) }
-                : {}),
-        }),
-        [limit, page, searchQuery, statusFilter],
-    )
-    const { data: response, isPending } = useQuery({ queryKey: userKeys.list(params), queryFn: () => userApi.list(params) })
 
     const setQuery = (q: string) => mergeSearch({ q, page: 1 })
     const setFilters = (newFilters: FilterState[]) => mergeSearch({ filters: JSON.stringify(newFilters), page: 1 })
@@ -62,50 +57,67 @@ function RouteComponent() {
     // 2. DATA MUTATIONS (The "Container" responsibilities)
     // ----------------------------------------------------------------------
     const toggleStatusMutation = useMutation({
-        mutationFn: (user: User) => userApi.updateStatus(user.id, user.status === 'Active' ? 'Suspended' : 'Active'),
+        mutationFn: (id: number) => providerApi.toggleStatus(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.all })
-            toast.success('User status updated')
+            queryClient.invalidateQueries({ queryKey: ['providers'] })
         },
-        onError: (error) => toast.error(error.message),
     })
 
     const deleteMutation = useMutation({
-        mutationFn: (id: string) => userApi.delete(id),
+        mutationFn: (id: number) => providerApi.delete(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.all })
-            toast.success('User deleted')
+            queryClient.invalidateQueries({ queryKey: ['providers'] })
         },
-        onError: (error) => toast.error(error.message),
     })
 
-    const addUserMutation = useMutation({
-        mutationFn: (values: CreateUserInput) => userApi.create(values),
+    const bulkDeleteMutation = useMutation({
+        mutationFn: (ids: number[]) => providerApi.bulkDelete(ids),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.all })
-            toast.success('User created')
+            queryClient.invalidateQueries({ queryKey: ['providers'] })
         },
-        onError: (error) => toast.error(error.message),
     })
 
-    const updateMutation = useMutation({
-        mutationFn: ({ id, values }: { id: string; values: { name: string; phone: string; role: 'Customer' | 'Admin'; image: string } }) =>
-            userApi.update(id, values),
+    const bulkStatusMutation = useMutation({
+        mutationFn: ({ ids, status }: { ids: number[]; status: 'Active' | 'Suspended' }) => providerApi.bulkUpdateStatus(ids, status),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.all })
-            toast.success('User updated')
+            queryClient.invalidateQueries({ queryKey: ['providers'] })
         },
-        onError: (error) => toast.error(error.message),
     })
+
+    const handleToggleStatus = (id: number) => {
+        toggleStatusMutation.mutate(id)
+    }
+
+    const handleDeleteProvider = (id: number) => {
+        deleteMutation.mutate(id)
+    }
+
+    const handleBulkDelete = (ids: string[]) => {
+        bulkDeleteMutation.mutate(ids.map(Number))
+    }
+
+    const handleBulkStatusChange = (ids: string[], status: string) => {
+        bulkStatusMutation.mutate({ ids: ids.map(Number), status: status as 'Active' | 'Suspended' })
+    }
+
+    // ----------------------------------------------------------------------
+    // 3. DATA PROCESSING (Filtering & Pagination)
+    // ----------------------------------------------------------------------
+    const filteredProviders = useMemo(() => {
+        let result = applySearch(providers, searchQuery, ['name', 'businessName', 'email'])
+        result = applyFilters(result, filters, (provider, fieldId) => provider[fieldId as keyof typeof provider])
+        return result
+    }, [providers, searchQuery, filters])
+
+    const paginatedProviders = useMemo(() => paginate(filteredProviders, page, limit), [filteredProviders, page, limit])
 
     // ----------------------------------------------------------------------
     // 4. PRESENTATION (Rendering the extracted UI Component)
     // ----------------------------------------------------------------------
     return (
-        <UserManagementUI
-            users={response?.data ?? []}
-            totalUsers={response?.meta.total ?? 0}
-            loading={isPending}
+        <ProviderManagementUI
+            providers={paginatedProviders}
+            totalProviders={filteredProviders.length}
             page={page}
             limit={limit}
             searchQuery={searchQuery}
@@ -113,12 +125,11 @@ function RouteComponent() {
             filters={filters}
             onFiltersChange={setFilters}
             onResetSearch={resetSearch}
-            onAddUser={(values) => addUserMutation.mutateAsync(values)}
-            onUpdateUser={(id, values) => updateMutation.mutateAsync({ id, values })}
-            onToggleStatus={(user) => toggleStatusMutation.mutateAsync(user)}
-            onDeleteUser={(id) => deleteMutation.mutateAsync(id)}
-            isCreating={addUserMutation.isPending}
-            isUpdating={updateMutation.isPending}
+            onToggleStatus={handleToggleStatus}
+            onDeleteProvider={handleDeleteProvider}
+            onBulkDelete={handleBulkDelete}
+            onBulkStatusChange={handleBulkStatusChange}
+            isLoading={isLoading || isFetching}
         />
     )
 }

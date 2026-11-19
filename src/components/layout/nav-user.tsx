@@ -25,7 +25,7 @@ import { Bell, ChevronsUpDownIcon, LogOutIcon, Settings, ShieldCheck, Sparkles, 
 import { toast } from 'sonner'
 import type { AdminUser } from '@/types/user'
 
-export function NavUser({ user }: { user: AdminUser }) {
+export function NavUser({ user }: { user?: AdminUser }) {
     const navigate = useNavigate()
     const { isMobile } = useSidebar()
 
@@ -34,8 +34,12 @@ export function NavUser({ user }: { user: AdminUser }) {
         navigate({ to: '/' })
     }
 
-    const initials = user.name
-        ? user.name
+    const displayName = user?.name || 'Admin User'
+    const displayEmail = user?.email || 'admin@azsports.com'
+    const displayRole = user?.role || 'ADMIN'
+
+    const initials = displayName
+        ? displayName
               .split(' ')
               .map((n) => n[0])
               .join('')
@@ -51,20 +55,20 @@ export function NavUser({ user }: { user: AdminUser }) {
                         <SidebarMenuButton
                             size="lg"
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:p-1!"
-                            tooltip={user.name}
+                            tooltip={displayName}
                         >
                             <Avatar className="size-8 rounded-lg border border-border/60">
-                                <AvatarImage src={user.image ?? '/profile.png'} alt={user.name} />
+                                <AvatarImage src={user?.image ?? '/profile.png'} alt={displayName} />
                                 <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
                                     {initials}
                                 </AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                                 <span className="truncate font-semibold text-xs text-foreground flex items-center gap-1.5">
-                                    {user.name}
+                                    {displayName}
                                     <ShieldCheck className="size-3 text-primary shrink-0" />
                                 </span>
-                                <span className="truncate text-[10px] text-muted-foreground">{user.email}</span>
+                                <span className="truncate text-[10px] text-muted-foreground">{displayEmail}</span>
                             </div>
                             <ChevronsUpDownIcon className="ml-auto size-3.5 opacity-50 group-data-[collapsible=icon]:hidden" />
                         </SidebarMenuButton>
@@ -78,19 +82,19 @@ export function NavUser({ user }: { user: AdminUser }) {
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm bg-muted/40 rounded-t-lg">
                                 <Avatar className="size-9 rounded-lg border border-border/60">
-                                    <AvatarImage src={user.image ?? '/profile.png'} alt={user.name} />
+                                    <AvatarImage src={user?.image ?? '/profile.png'} alt={displayName} />
                                     <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
                                         {initials}
                                     </AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <div className="flex items-center gap-1">
-                                        <span className="truncate font-semibold text-xs">{user.name}</span>
+                                        <span className="truncate font-semibold text-xs">{displayName}</span>
                                         <span className="text-[9px] uppercase px-1 py-0.5 rounded bg-primary/10 text-primary font-bold">
-                                            {user.role}
+                                            {displayRole}
                                         </span>
                                     </div>
-                                    <span className="truncate text-[11px] text-muted-foreground">{user.email}</span>
+                                    <span className="truncate text-[11px] text-muted-foreground">{displayEmail}</span>
                                 </div>
                             </div>
                         </DropdownMenuLabel>

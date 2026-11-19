@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userApi } from '@/api/users'
+import type { User } from '@/types/user'
 
 export function useUsers() {
     return useQuery({
@@ -12,16 +13,7 @@ export function useCreateUser() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (payload: {
-            name: string
-            email: string
-            image: string
-            phone: string
-            orders: number
-            role: 'User' | 'Moderator'
-            verification: 'Verified' | 'Unverified'
-            status: 'Active' | 'Suspended'
-        }) => userApi.create(payload),
+        mutationFn: (payload: Omit<User, 'id'>) => userApi.create(payload),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users'] })
         },
@@ -32,22 +24,7 @@ export function useUpdateUser() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: ({
-            id,
-            data,
-        }: {
-            id: number
-            data: Partial<{
-                name: string
-                email: string
-                image: string
-                phone: string
-                orders: number
-                role: 'User' | 'Moderator'
-                verification: 'Verified' | 'Unverified'
-                status: 'Active' | 'Suspended'
-            }>
-        }) => userApi.update(id, data),
+        mutationFn: ({ id, data }: { id: number; data: Partial<Omit<User, 'id'>> }) => userApi.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users'] })
         },

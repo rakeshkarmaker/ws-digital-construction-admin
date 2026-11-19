@@ -26,7 +26,11 @@ function RouteComponent() {
     // ----------------------------------------------------------------------
     const queryClient = useQueryClient()
 
-    const { data: response, isLoading, isFetching } = useQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+    } = useQuery({
         queryKey: ['users'],
         queryFn: () => userApi.list(),
     })
@@ -74,8 +78,14 @@ function RouteComponent() {
     })
 
     const bulkStatusMutation = useMutation({
-        mutationFn: ({ ids, status }: { ids: number[]; status: 'Active' | 'Suspended' }) =>
-            userApi.bulkUpdateStatus(ids, status),
+        mutationFn: ({ ids, status }: { ids: number[]; status: 'Active' | 'Suspended' }) => userApi.bulkUpdateStatus(ids, status),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] })
+        },
+    })
+
+    const addUserMutation = useMutation({
+        mutationFn: (values: Parameters<typeof userApi.create>[0]) => userApi.create(values),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users'] })
         },
@@ -124,6 +134,7 @@ function RouteComponent() {
             onResetSearch={resetSearch}
             onToggleStatus={handleToggleStatus}
             onDeleteUser={handleDeleteUser}
+            onAddUser={(values) => addUserMutation.mutate(values)}
             onBulkDelete={handleBulkDelete}
             onBulkStatusChange={handleBulkStatusChange}
             isLoading={isLoading || isFetching}
