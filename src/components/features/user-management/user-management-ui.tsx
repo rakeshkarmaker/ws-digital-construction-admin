@@ -238,7 +238,7 @@ export function UserManagementUI({
                             className="h-9 gap-1.5 rounded-lg px-3.5 text-sm font-semibold shadow-xs hover:shadow-md cursor-pointer shrink-0 transition-all"
                         >
                             <Plus className="size-4" />
-                            <span>Add New User</span>
+                            <span>Add User</span>
                         </Button>
                     )}
                 </div>

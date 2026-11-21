@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { PageHeader } from '@/components/shared/overview'
 import { CheckCircle2, Pencil, Plus, Sparkles } from 'lucide-react'
 import type { SubscriptionPlan } from '@/types/subscriptions'
 import { toast } from 'sonner'
@@ -35,21 +34,12 @@ export function SubscriptionsUI({ plans }: SubscriptionsUIProps) {
 
     return (
         <div className="flex w-full max-w-full flex-col gap-6 overflow-hidden">
-            <PageHeader
-                title="Subscription Management"
-                description="Manage customer membership tiers, recurring billing, and access entitlements."
-                badge={
-                    <Badge variant="secondary" className="font-mono text-xs font-semibold px-2.5 py-0.5">
-                        {plans.length} Tiers Active
-                    </Badge>
-                }
-                actions={
-                    <Button onClick={() => setIsCreateOpen(true)} className="gap-2 cursor-pointer shadow-sm hover:shadow">
-                        <Plus className="size-4" />
-                        New Tier Plan
-                    </Button>
-                }
-            />
+            <div className="flex justify-end">
+                <Button className="cursor-pointer shadow-sm">
+                    <Plus className="size-4" />
+                    Add Subscription
+                </Button>
+            </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 {plans.map((plan, index) => {

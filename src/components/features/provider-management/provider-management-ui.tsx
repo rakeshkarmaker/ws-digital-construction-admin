@@ -286,7 +286,7 @@ export function ProviderManagementUI({
                             className="h-9 gap-1.5 rounded-lg px-3.5 text-sm font-semibold shadow-xs hover:shadow-md cursor-pointer shrink-0 transition-all"
                         >
                             <Plus className="size-4" />
-                            <span>Add New Provider</span>
+                            <span>Add Provider</span>
                         </Button>
                     )}
                 </div>
