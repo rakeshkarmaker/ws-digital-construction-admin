@@ -142,13 +142,13 @@
     --radius: 0.75rem;
 
     /* Sidebar */
-    --sidebar: #fef7f7;
-    --sidebar-foreground: #334155;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #475569;
     --sidebar-primary: #c62828;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #ffffff;
-    --sidebar-accent-foreground: #1e293b;
-    --sidebar-border: #f1e2e2;
+    --sidebar-accent: #fbf2f2;
+    --sidebar-accent-foreground: #b91c1c;
+    --sidebar-border: #f1e4e4;
     --sidebar-ring: #c62828;
 
     /* Charts (used in dashboard graphs) */
@@ -211,14 +211,14 @@
     --overlay: rgb(0 0 0 / 0.7);
 
     /* Sidebar */
-    --sidebar: #0f172a;
-    --sidebar-foreground: #e2e8f0;
-    --sidebar-primary: #c62828;
+    --sidebar: #0b0f19;
+    --sidebar-foreground: #94a3b8;
+    --sidebar-primary: #ef4444;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #1e293b;
-    --sidebar-accent-foreground: #f8fafc;
+    --sidebar-accent: #1e181c;
+    --sidebar-accent-foreground: #fca5a5;
     --sidebar-border: #1e293b;
-    --sidebar-ring: #c62828;
+    --sidebar-ring: #ef4444;
 
     /* Charts */
     --chart-1: #ef4444;

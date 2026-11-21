@@ -35,24 +35,24 @@ export function AppSidebar({ user = MOCK_ADMIN, ...props }: React.ComponentProps
 
     return (
         <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!" {...props}>
-            <SidebarHeader className="border-b border-sidebar-border/40 pb-2">
+            <SidebarHeader className="border-b border-sidebar-border/60 p-2.5">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <SidebarMenuButton
                                     size="lg"
-                                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                                    className="group/store data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:bg-sidebar-accent/60 rounded-xl px-2.5 py-2 transition-all cursor-pointer"
                                     tooltip={selectedStore}
                                 >
-                                    <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-sm">
-                                        <Store className="size-4" />
+                                    <div className="flex aspect-square size-8.5 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-xs ring-2 ring-primary/20 shrink-0">
+                                        <Store className="size-4.5" />
                                     </div>
                                     <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                                        <span className="truncate font-semibold text-foreground text-xs">{selectedStore}</span>
-                                        <span className="truncate text-[10px] text-muted-foreground">Store Management</span>
+                                        <span className="truncate font-bold text-foreground text-xs tracking-tight">{selectedStore}</span>
+                                        <span className="truncate text-[10px] font-medium text-muted-foreground/80">Store Management</span>
                                     </div>
-                                    <ChevronsUpDown className="ml-auto size-3.5 opacity-50 group-data-[collapsible=icon]:hidden" />
+                                    <ChevronsUpDown className="ml-auto size-3.5 text-muted-foreground/60 group-hover/store:text-foreground transition-colors group-data-[collapsible=icon]:hidden" />
                                 </SidebarMenuButton>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-60 rounded-lg" align="start" side="bottom" sideOffset={4}>

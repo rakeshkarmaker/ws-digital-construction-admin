@@ -54,15 +54,21 @@ export function NavUser({ user }: { user?: AdminUser }) {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:p-1!"
+                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:bg-sidebar-accent/60 rounded-xl px-2.5 py-2 transition-all group-data-[collapsible=icon]:p-1!"
                             tooltip={displayName}
                         >
-                            <Avatar className="size-8 rounded-lg border border-border/60">
-                                <AvatarImage src={user?.image ?? '/profile.png'} alt={displayName} />
-                                <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
-                                    {initials}
-                                </AvatarFallback>
-                            </Avatar>
+                            <div className="relative shrink-0">
+                                <Avatar className="size-8.5 rounded-xl border border-sidebar-border/80 shadow-2xs">
+                                    {user?.image ? <AvatarImage src={user.image} alt={displayName} /> : null}
+                                    <AvatarFallback className="rounded-xl font-bold text-xs bg-primary/10 text-primary ring-1 ring-primary/20">
+                                        {initials}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <span
+                                    className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-success ring-2 ring-sidebar"
+                                    aria-hidden="true"
+                                />
+                            </div>
                             <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                                 <span className="truncate font-semibold text-xs text-foreground flex items-center gap-1.5">
                                     {displayName}
@@ -82,8 +88,8 @@ export function NavUser({ user }: { user?: AdminUser }) {
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm bg-muted/40 rounded-t-lg">
                                 <Avatar className="size-9 rounded-lg border border-border/60">
-                                    <AvatarImage src={user?.image ?? '/profile.png'} alt={displayName} />
-                                    <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary">
+                                    {user?.image ? <AvatarImage src={user.image} alt={displayName} /> : null}
+                                    <AvatarFallback className="rounded-lg font-semibold text-xs bg-primary/10 text-primary ring-1 ring-primary/20">
                                         {initials}
                                     </AvatarFallback>
                                 </Avatar>
