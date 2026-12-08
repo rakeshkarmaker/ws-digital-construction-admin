@@ -1,6 +1,6 @@
 {
-  "name": "AZ Sports Admin",
-  "description": "Comprehensive admin dashboard for subscription, product, inventory, orders, and customer management.",
+  "name": "WS Digital Construction",
+  "description": "Manage construction projects, 3D scans, progress photos, and documentation.",
   "permissions": [],
   "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

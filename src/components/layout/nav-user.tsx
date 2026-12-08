@@ -35,7 +35,7 @@ export function NavUser({ user }: { user?: AdminUser }) {
     }
 
     const displayName = user?.name || 'Admin User'
-    const displayEmail = user?.email || 'admin@azsports.com'
+    const displayEmail = user?.email || 'admin@wsconstruction.com'
     const displayRole = user?.role || 'ADMIN'
 
     const initials = displayName
