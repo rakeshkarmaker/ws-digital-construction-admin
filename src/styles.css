@@ -109,7 +109,7 @@
     --secondary-hover: #dce7f2;
 
     /* Muted & Accent */
-    --muted: #f0f4f9;
+    --muted: #f8fafc;
     --muted-foreground: #5d6d80;
     --accent: #eaf2fb;
     --accent-foreground: #194b83;
@@ -181,7 +181,7 @@
     --secondary-hover: #263b55;
 
     /* Muted & Accent */
-    --muted: #192a40;
+    --muted: #1e293b;
     --muted-foreground: #a2b3c8;
     --accent: #1a304b;
     --accent-foreground: #dcecff;
