@@ -92,10 +92,15 @@ export function FilterBuilder({ options, filters, onFiltersChange, disabled }: F
         if (!filter.value || (Array.isArray(filter.value) && filter.value.every((v) => !v))) {
             return <span className="text-muted-foreground">Any</span>
         }
+        const option = options.find((item) => item.id === filter.fieldId)
+        const label = (value: string) => option?.options?.find((item) => item.value === value)?.label ?? value
         if (Array.isArray(filter.value)) {
-            return filter.value.filter(Boolean).join(' → ')
+            return filter.value
+                .filter(Boolean)
+                .map(label)
+                .join(filter.condition === 'is between' ? ' → ' : ', ')
         }
-        return filter.value
+        return label(filter.value)
     }
 
     return (
@@ -130,6 +135,7 @@ export function FilterBuilder({ options, filters, onFiltersChange, disabled }: F
                 const conditionOptions = FILTER_CONDITIONS[type]
                 const needsValue = !['is empty', 'is not empty'].includes(filter.condition)
                 const isBetween = filter.condition === 'is between'
+                const isMultiSelect = filter.condition === 'is any of' || filter.condition === 'is none of'
 
                 return (
                     <Badge
@@ -200,18 +206,34 @@ export function FilterBuilder({ options, filters, onFiltersChange, disabled }: F
                                     {/* SELECT */}
                                     {type === 'select' && option.options && (
                                         <div className="flex flex-col gap-1">
-                                            {option.options.map((opt) => (
-                                                <Button
-                                                    key={opt.value}
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="justify-start h-8 px-2 font-normal"
-                                                    onClick={() => handleValueChange(filter.id, opt.value)}
-                                                >
-                                                    {filter.value === opt.value && <Check className="mr-2 h-4 w-4" />}
-                                                    <span className={filter.value !== opt.value ? 'ml-6' : ''}>{opt.label}</span>
-                                                </Button>
-                                            ))}
+                                            {option.options.map((opt) => {
+                                                const values = Array.isArray(filter.value) ? filter.value : []
+                                                const selected = isMultiSelect ? values.includes(opt.value) : filter.value === opt.value
+                                                return (
+                                                    <Button
+                                                        key={opt.value}
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="justify-start h-8 px-2 font-normal"
+                                                        aria-pressed={selected}
+                                                        onClick={() => {
+                                                            if (!isMultiSelect) {
+                                                                handleValueChange(filter.id, opt.value)
+                                                                return
+                                                            }
+                                                            handleValueChange(
+                                                                filter.id,
+                                                                selected
+                                                                    ? values.filter((value) => value !== opt.value)
+                                                                    : [...values, opt.value],
+                                                            )
+                                                        }}
+                                                    >
+                                                        {selected && <Check className="mr-2 h-4 w-4" />}
+                                                        <span className={!selected ? 'ml-6' : ''}>{opt.label}</span>
+                                                    </Button>
+                                                )
+                                            })}
                                         </div>
                                     )}
                                     {type === 'select' && !option.options && (

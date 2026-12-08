@@ -3,7 +3,8 @@ import { ChevronDown, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { DataTable } from '@/components/shared/datatables'
 import type { DataTableColumn } from '@/components/shared/datatables'
 import { PageHeader } from '@/components/shared/overview'
-import { SearchInput } from '@/components/shared/searching'
+import { FilterBuilder, SearchInput } from '@/components/shared/searching'
+import type { FilterBuilderProps } from '@/components/shared/searching'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -31,6 +32,7 @@ export function ManagementPage<T extends { id: string }>({
     rows,
     columns,
     search,
+    filter,
     loading,
     error,
     onRetry,
@@ -42,6 +44,7 @@ export function ManagementPage<T extends { id: string }>({
     rows: T[]
     columns: DataTableColumn<T>[]
     search: string
+    filter?: FilterBuilderProps
     loading: boolean
     error: boolean
     onRetry: () => void
@@ -51,12 +54,15 @@ export function ManagementPage<T extends { id: string }>({
         <section className="flex min-w-0 flex-col gap-6">
             <PageHeader title={title} description={description} />
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <SearchInput
-                    value={search}
-                    aria-label={`Search ${title.toLowerCase()}`}
-                    placeholder="Search"
-                    className="h-11 sm:max-w-sm"
-                />
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                    <SearchInput
+                        value={search}
+                        aria-label={`Search ${title.toLowerCase()}`}
+                        placeholder="Search"
+                        className="h-11 max-w-sm flex-[1_1_12rem]"
+                    />
+                    {filter && <FilterBuilder {...filter} disabled={loading || error} />}
+                </div>
                 <Button className="h-11 rounded-xl px-4" onClick={onAdd}>
                     <Plus aria-hidden="true" /> Add {noun}
                 </Button>

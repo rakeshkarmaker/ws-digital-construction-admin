@@ -18,7 +18,7 @@ export function applyFilters<T>(items: T[], filters: FilterState[], getFieldValu
             const filterValStr = String(value).toLowerCase()
 
             if (condition === 'is any of' && Array.isArray(value)) {
-                if (!value.some((candidate) => valStr === candidate.toLowerCase())) return false
+                if (value.length > 0 && !value.some((candidate) => valStr === candidate.toLowerCase())) return false
                 continue
             }
             if (condition === 'is none of' && Array.isArray(value)) {
@@ -38,6 +38,17 @@ export function applyFilters<T>(items: T[], filters: FilterState[], getFieldValu
             if (condition === 'is not empty') {
                 if (valStr.trim() === '') return false
                 continue
+            }
+
+            if (typeof itemValue === 'number' && typeof value === 'string') {
+                const comparison = Number(value)
+                if (condition === '=' && itemValue !== comparison) return false
+                if (condition === '!=' && itemValue === comparison) return false
+                if (condition === '>' && !(itemValue > comparison)) return false
+                if (condition === '>=' && !(itemValue >= comparison)) return false
+                if (condition === '<' && !(itemValue < comparison)) return false
+                if (condition === '<=' && !(itemValue <= comparison)) return false
+                if (['=', '!=', '>', '>=', '<', '<='].includes(condition)) continue
             }
 
             // Date-specific conditions

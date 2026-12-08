@@ -59,6 +59,7 @@ export function ProjectsUI({
                     value: category,
                 })),
             },
+            { id: 'location', label: 'Location', type: 'text' },
         ],
         [projects],
     )
@@ -70,8 +71,8 @@ export function ProjectsUI({
             </header>
 
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative w-full sm:max-w-sm">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                    <div className="relative max-w-sm flex-[1_1_12rem]">
                         <Input
                             value={searchQuery}
                             onChange={(event) => onSearchChange(event.target.value)}
@@ -83,7 +84,7 @@ export function ProjectsUI({
                     </div>
                     <FilterBuilder options={filterOptions} filters={filters} onFiltersChange={onFiltersChange} disabled={isLoading} />
                 </div>
-                <Tabs value={statusTab} onValueChange={(value) => onStatusTabChange(value as ProjectStatusTab)}>
+                <Tabs className="shrink-0" value={statusTab} onValueChange={(value) => onStatusTabChange(value as ProjectStatusTab)}>
                     <TabsList className="h-10 w-full justify-start bg-transparent p-0 sm:w-fit sm:justify-end">
                         <TabsTrigger value="all" className="rounded-lg px-3">
                             All <span className="ml-1 text-xs text-muted-foreground">{projects.length}</span>
@@ -112,7 +113,7 @@ export function ProjectsUI({
                         </StaggerItem>
                     ))}
                     {!isLoading && filteredProjects.length === 0 && (
-                        <p className="col-span-full py-16 text-center text-muted-foreground">No projects match your search.</p>
+                        <p className="col-span-full py-16 text-center text-muted-foreground">No projects match your search or filters.</p>
                     )}
                 </div>
             </Skeleton>
