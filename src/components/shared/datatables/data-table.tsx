@@ -146,6 +146,8 @@ export type DataTableProps<T extends RowData = any> = {
     bulkActionsSlot?: (selectedIds: string[], resetSelection: () => void) => React.ReactNode
     density?: 'compact' | 'normal' | 'relaxed'
     headerVariant?: 'primary' | 'muted'
+    showFooter?: boolean
+    borderedColumns?: boolean
 }
 
 function DraggableTableHeader<T extends RowData>({
@@ -307,6 +309,8 @@ function DataTable<T extends RowData = any>({
     bulkActionsSlot,
     density: initialDensity = 'normal',
     headerVariant = 'primary',
+    showFooter = true,
+    borderedColumns = false,
 }: DataTableProps<T>) {
     const mergeSearch = useSearchParams()
     const selectionEnabled = selectionMode !== 'none' || enableRowSelection
@@ -512,7 +516,13 @@ function DataTable<T extends RowData = any>({
             <div className="flex flex-col gap-4 w-full">
                 <div className="overflow-x-auto rounded-lg border border-border w-full">
                     <Table className="w-full">
-                        <TableHeader className="bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:rounded-b-none [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl [&_th:first-child]:rounded-bl-none [&_th:last-child]:rounded-br-none">
+                        <TableHeader
+                            className={
+                                headerVariant === 'muted'
+                                    ? 'bg-primary/10 [&_th]:h-11 [&_th]:text-foreground'
+                                    : 'bg-primary [&_th]:text-primary-foreground [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:rounded-b-none [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl [&_th:first-child]:rounded-bl-none [&_th:last-child]:rounded-br-none'
+                            }
+                        >
                             <TableRow className="hover:bg-transparent border-0">
                                 {selectionEnabled && (
                                     <TableHead className="w-10">
@@ -607,20 +617,22 @@ function DataTable<T extends RowData = any>({
                     </Table>
                 </div>
 
-                <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 w-full py-2">
-                    <SkeletonBox className="h-5 w-44 rounded-md" />
-                    <div className="flex items-center justify-center sm:justify-end gap-4 w-full sm:w-auto">
-                        <div className="hidden md:flex items-center gap-2">
-                            <SkeletonBox className="h-4 w-24 rounded" />
-                            <SkeletonBox className="h-8 w-16 rounded-md" />
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <SkeletonBox className="h-8 w-8 rounded-md" />
-                            <SkeletonBox className="h-8 w-8 rounded-md" />
-                            <SkeletonBox className="h-8 w-8 rounded-md" />
+                {showFooter && (
+                    <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 w-full py-2">
+                        <SkeletonBox className="h-5 w-44 rounded-md" />
+                        <div className="flex items-center justify-center sm:justify-end gap-4 w-full sm:w-auto">
+                            <div className="hidden md:flex items-center gap-2">
+                                <SkeletonBox className="h-4 w-24 rounded" />
+                                <SkeletonBox className="h-8 w-16 rounded-md" />
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <SkeletonBox className="h-8 w-8 rounded-md" />
+                                <SkeletonBox className="h-8 w-8 rounded-md" />
+                                <SkeletonBox className="h-8 w-8 rounded-md" />
+                            </div>
                         </div>
                     </div>
-                </div>
+                )}
             </div>
         )
     }
@@ -734,11 +746,17 @@ function DataTable<T extends RowData = any>({
                     onDragEnd={handleDragEnd}
                     sensors={sensors}
                 >
-                    <Table className={cn('w-full', densityClass)}>
+                    <Table
+                        className={cn(
+                            'w-full',
+                            densityClass,
+                            borderedColumns && '[&_th:not(:last-child)]:border-r [&_td:not(:last-child)]:border-r',
+                        )}
+                    >
                         <TableHeader
                             className={cn(
                                 headerVariant === 'muted'
-                                    ? 'bg-muted/60 dark:bg-muted/30 [&_th]:text-muted-foreground [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-normal [&_th]:border-b [&_th]:border-border [&_th]:h-9.5 [&_th]:rounded-b-none'
+                                    ? 'bg-primary/10 [&_th]:text-foreground [&_th]:text-sm [&_th]:font-semibold [&_th]:tracking-normal [&_th]:border-b [&_th]:border-border [&_th]:h-11 [&_th]:rounded-b-none'
                                     : 'bg-primary [&_th]:text-primary-foreground [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:h-9.5 [&_th]:rounded-b-none [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl [&_th:first-child]:rounded-bl-none [&_th:last-child]:rounded-br-none',
                             )}
                         >
@@ -819,21 +837,23 @@ function DataTable<T extends RowData = any>({
             </div>
 
             {/* Pagination and Limit Footer */}
-            <DataTableFooter
-                page={resolvedState.pagination.pageIndex + 1}
-                limit={resolvedState.pagination.pageSize}
-                total={total}
-                onPageChange={(page) => {
-                    mergeSearch({ page })
-                    updateState({ pagination: { ...resolvedState.pagination, pageIndex: page - 1 } })
-                }}
-                onLimitChange={(limit) => {
-                    mergeSearch({ page: 1, limit })
-                    updateState({ pagination: { ...resolvedState.pagination, pageIndex: 0, pageSize: limit } })
-                }}
-                limitOptions={limitOptions}
-                noun={noun}
-            />
+            {showFooter && (
+                <DataTableFooter
+                    page={resolvedState.pagination.pageIndex + 1}
+                    limit={resolvedState.pagination.pageSize}
+                    total={total}
+                    onPageChange={(page) => {
+                        mergeSearch({ page })
+                        updateState({ pagination: { ...resolvedState.pagination, pageIndex: page - 1 } })
+                    }}
+                    onLimitChange={(limit) => {
+                        mergeSearch({ page: 1, limit })
+                        updateState({ pagination: { ...resolvedState.pagination, pageIndex: 0, pageSize: limit } })
+                    }}
+                    limitOptions={limitOptions}
+                    noun={noun}
+                />
+            )}
 
             {/* Floating Bulk Action Bar */}
             {selectionEnabled && selectedCount > 0 && (

@@ -32,17 +32,29 @@ export const MODULES = {
         description: 'Review your projects, 3D scans, and construction documentation.',
         permissions: ['read'] as const,
     },
+    companies: {
+        title: 'Companies',
+        path: '/companies',
+        description: 'Manage construction companies and their contacts.',
+        permissions: COMMON_PERMISSIONS,
+    },
     projects: {
         title: 'All Projects',
         path: '/projects',
         description: 'Manage all registered projects and their activities.',
         permissions: ['read'] as const,
     },
-    'company-information': {
-        title: 'Company Information',
-        path: '/company-information',
-        description: 'View company contact details and construction services.',
-        permissions: ['read'] as const,
+    permissions: {
+        title: 'Permissions',
+        path: '/permissions',
+        description: 'Manage roles and module access.',
+        permissions: COMMON_PERMISSIONS,
+    },
+    'user-management': {
+        title: 'User Management',
+        path: '/user-management',
+        description: 'Manage employee accounts and role assignments.',
+        permissions: COMMON_PERMISSIONS,
     },
     profile: {
         title: 'Profile',

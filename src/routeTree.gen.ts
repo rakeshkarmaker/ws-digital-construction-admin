@@ -17,11 +17,14 @@ import { Route as _authSigninRouteImport } from './routes/__auth/signin'
 import { Route as _authVerificationRouteImport } from './routes/__auth/verification'
 import { Route as _mainIndexRouteImport } from './routes/__main/index'
 import { Route as _mainChangePasswordRouteImport } from './routes/__main/change-password'
+import { Route as _mainCompaniesRouteImport } from './routes/__main/companies'
 import { Route as _mainCompanyInformationRouteImport } from './routes/__main/company-information'
 import { Route as _mainNotificationsRouteImport } from './routes/__main/notifications'
+import { Route as _mainPermissionsRouteImport } from './routes/__main/permissions'
 import { Route as _mainProfileRouteImport } from './routes/__main/profile'
 import { Route as _mainProjectsRouteImport } from './routes/__main/projects'
 import { Route as _mainSupportRouteImport } from './routes/__main/support'
+import { Route as _mainUserManagementRouteImport } from './routes/__main/user-management'
 import { Route as _mainProjectsIndexRouteImport } from './routes/__main/projects/index'
 import { Route as _mainProjectsProjectIdRouteImport } from './routes/__main/projects/$projectId'
 import { Route as _mainProjectsProjectIdIndexRouteImport } from './routes/__main/projects/$projectId/index'
@@ -70,6 +73,11 @@ const _mainChangePasswordRoute = _mainChangePasswordRouteImport.update({
   path: '/change-password',
   getParentRoute: () => _mainRouteRoute,
 } as any)
+const _mainCompaniesRoute = _mainCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => _mainRouteRoute,
+} as any)
 const _mainCompanyInformationRoute = _mainCompanyInformationRouteImport.update({
   id: '/company-information',
   path: '/company-information',
@@ -78,6 +86,11 @@ const _mainCompanyInformationRoute = _mainCompanyInformationRouteImport.update({
 const _mainNotificationsRoute = _mainNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => _mainRouteRoute,
+} as any)
+const _mainPermissionsRoute = _mainPermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
   getParentRoute: () => _mainRouteRoute,
 } as any)
 const _mainProfileRoute = _mainProfileRouteImport.update({
@@ -93,6 +106,11 @@ const _mainProjectsRoute = _mainProjectsRouteImport.update({
 const _mainSupportRoute = _mainSupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => _mainRouteRoute,
+} as any)
+const _mainUserManagementRoute = _mainUserManagementRouteImport.update({
+  id: '/user-management',
+  path: '/user-management',
   getParentRoute: () => _mainRouteRoute,
 } as any)
 const _mainProjectsIndexRoute = _mainProjectsIndexRouteImport.update({
@@ -155,11 +173,14 @@ export interface FileRoutesByFullPath {
   '/signin': typeof _authSigninRoute
   '/verification': typeof _authVerificationRoute
   '/change-password': typeof _mainChangePasswordRoute
+  '/companies': typeof _mainCompaniesRoute
   '/company-information': typeof _mainCompanyInformationRoute
   '/notifications': typeof _mainNotificationsRoute
+  '/permissions': typeof _mainPermissionsRoute
   '/profile': typeof _mainProfileRoute
   '/projects': typeof _mainProjectsRouteWithChildren
   '/support': typeof _mainSupportRoute
+  '/user-management': typeof _mainUserManagementRoute
   '/projects/$projectId': typeof _mainProjectsProjectIdRouteWithChildren
   '/projects/': typeof _mainProjectsIndexRoute
   '/projects/$projectId/documentation': typeof _mainProjectsProjectIdDocumentationRoute
@@ -177,10 +198,13 @@ export interface FileRoutesByTo {
   '/signin': typeof _authSigninRoute
   '/verification': typeof _authVerificationRoute
   '/change-password': typeof _mainChangePasswordRoute
+  '/companies': typeof _mainCompaniesRoute
   '/company-information': typeof _mainCompanyInformationRoute
   '/notifications': typeof _mainNotificationsRoute
+  '/permissions': typeof _mainPermissionsRoute
   '/profile': typeof _mainProfileRoute
   '/support': typeof _mainSupportRoute
+  '/user-management': typeof _mainUserManagementRoute
   '/projects': typeof _mainProjectsIndexRoute
   '/projects/$projectId/documentation': typeof _mainProjectsProjectIdDocumentationRoute
   '/projects/$projectId/documents': typeof _mainProjectsProjectIdDocumentsRoute
@@ -198,11 +222,14 @@ export interface FileRoutesById {
   '/__auth/signin': typeof _authSigninRoute
   '/__auth/verification': typeof _authVerificationRoute
   '/__main/change-password': typeof _mainChangePasswordRoute
+  '/__main/companies': typeof _mainCompaniesRoute
   '/__main/company-information': typeof _mainCompanyInformationRoute
   '/__main/notifications': typeof _mainNotificationsRoute
+  '/__main/permissions': typeof _mainPermissionsRoute
   '/__main/profile': typeof _mainProfileRoute
   '/__main/projects': typeof _mainProjectsRouteWithChildren
   '/__main/support': typeof _mainSupportRoute
+  '/__main/user-management': typeof _mainUserManagementRoute
   '/__main/': typeof _mainIndexRoute
   '/__main/projects/$projectId': typeof _mainProjectsProjectIdRouteWithChildren
   '/__main/projects/': typeof _mainProjectsIndexRoute
@@ -223,11 +250,14 @@ export interface FileRouteTypes {
     | '/signin'
     | '/verification'
     | '/change-password'
+    | '/companies'
     | '/company-information'
     | '/notifications'
+    | '/permissions'
     | '/profile'
     | '/projects'
     | '/support'
+    | '/user-management'
     | '/projects/$projectId'
     | '/projects/'
     | '/projects/$projectId/documentation'
@@ -245,10 +275,13 @@ export interface FileRouteTypes {
     | '/signin'
     | '/verification'
     | '/change-password'
+    | '/companies'
     | '/company-information'
     | '/notifications'
+    | '/permissions'
     | '/profile'
     | '/support'
+    | '/user-management'
     | '/projects'
     | '/projects/$projectId/documentation'
     | '/projects/$projectId/documents'
@@ -265,11 +298,14 @@ export interface FileRouteTypes {
     | '/__auth/signin'
     | '/__auth/verification'
     | '/__main/change-password'
+    | '/__main/companies'
     | '/__main/company-information'
     | '/__main/notifications'
+    | '/__main/permissions'
     | '/__main/profile'
     | '/__main/projects'
     | '/__main/support'
+    | '/__main/user-management'
     | '/__main/'
     | '/__main/projects/$projectId'
     | '/__main/projects/'
@@ -345,6 +381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _mainChangePasswordRouteImport
       parentRoute: typeof _mainRouteRoute
     }
+    '/__main/companies': {
+      id: '/__main/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof _mainCompaniesRouteImport
+      parentRoute: typeof _mainRouteRoute
+    }
     '/__main/company-information': {
       id: '/__main/company-information'
       path: '/company-information'
@@ -357,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof _mainNotificationsRouteImport
+      parentRoute: typeof _mainRouteRoute
+    }
+    '/__main/permissions': {
+      id: '/__main/permissions'
+      path: '/permissions'
+      fullPath: '/permissions'
+      preLoaderRoute: typeof _mainPermissionsRouteImport
       parentRoute: typeof _mainRouteRoute
     }
     '/__main/profile': {
@@ -378,6 +428,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof _mainSupportRouteImport
+      parentRoute: typeof _mainRouteRoute
+    }
+    '/__main/user-management': {
+      id: '/__main/user-management'
+      path: '/user-management'
+      fullPath: '/user-management'
+      preLoaderRoute: typeof _mainUserManagementRouteImport
       parentRoute: typeof _mainRouteRoute
     }
     '/__main/projects/': {
@@ -522,21 +579,27 @@ const _mainProjectsRouteWithChildren = _mainProjectsRoute._addFileChildren(
 
 interface _mainRouteRouteChildren {
   _mainChangePasswordRoute: typeof _mainChangePasswordRoute
+  _mainCompaniesRoute: typeof _mainCompaniesRoute
   _mainCompanyInformationRoute: typeof _mainCompanyInformationRoute
   _mainNotificationsRoute: typeof _mainNotificationsRoute
+  _mainPermissionsRoute: typeof _mainPermissionsRoute
   _mainProfileRoute: typeof _mainProfileRoute
   _mainProjectsRoute: typeof _mainProjectsRouteWithChildren
   _mainSupportRoute: typeof _mainSupportRoute
+  _mainUserManagementRoute: typeof _mainUserManagementRoute
   _mainIndexRoute: typeof _mainIndexRoute
 }
 
 const _mainRouteRouteChildren: _mainRouteRouteChildren = {
   _mainChangePasswordRoute: _mainChangePasswordRoute,
+  _mainCompaniesRoute: _mainCompaniesRoute,
   _mainCompanyInformationRoute: _mainCompanyInformationRoute,
   _mainNotificationsRoute: _mainNotificationsRoute,
+  _mainPermissionsRoute: _mainPermissionsRoute,
   _mainProfileRoute: _mainProfileRoute,
   _mainProjectsRoute: _mainProjectsRouteWithChildren,
   _mainSupportRoute: _mainSupportRoute,
+  _mainUserManagementRoute: _mainUserManagementRoute,
   _mainIndexRoute: _mainIndexRoute,
 }
 
