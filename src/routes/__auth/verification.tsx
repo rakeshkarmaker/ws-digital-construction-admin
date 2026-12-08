@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { authApi } from '@/api/auth'
+import { AuthScreen } from '@/components/features/auth/auth-screen'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -33,7 +34,7 @@ function RouteComponent() {
     }, [countdown])
 
     const verifyOtpSchema = z.object({
-        otp: z.string().min(6, 'Enter your 6 digit code'),
+        otp: z.string().regex(/^\d{6}$/, 'Enter your 6 digit code'),
     })
 
     const verifySignup = useMutation({
@@ -84,14 +85,26 @@ function RouteComponent() {
     })
 
     return (
-        <div className="w-full flex flex-col gap-6">
-            <h1 className="text-2xl font-medium text-foreground mb-1">Verification</h1>
-            <p className="text-sm text-muted-foreground mb-4">
-                We've sent a verification code to <span className="font-semibold text-foreground">{user}</span>.
-                <br />
-                Please enter it below.
-            </p>
-
+        <AuthScreen
+            title={type === 'reset' ? 'Verify your email' : 'Confirm your email'}
+            description={
+                <>
+                    We sent a 6 digit verification code to <span className="font-medium text-foreground">{user}</span>. Enter it below to
+                    continue.
+                </>
+            }
+            footer={
+                <p className="text-center">
+                    Wrong email?{' '}
+                    <Link
+                        to={type === 'reset' ? '/forgot-password' : '/signin'}
+                        className="font-semibold text-foreground underline-offset-4 hover:underline"
+                    >
+                        Edit address
+                    </Link>
+                </p>
+            }
+        >
             <form
                 className="flex flex-col gap-5"
                 autoComplete="off"
@@ -100,39 +113,29 @@ function RouteComponent() {
                     form.handleSubmit()
                 }}
             >
-                <div className="flex justify-center my-4">
+                <div className="flex justify-center py-2">
                     <form.AppField name="otp">{(field) => <field.FormInputOtp />}</form.AppField>
                 </div>
 
                 <form.AppForm>
-                    <form.FormSubmit
-                        label="Verify"
-                        className="w-full h-12 mt-2 text-base font-medium rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md border-none"
-                    />
+                    <form.FormSubmit label="Verify" className="mt-2 h-12 w-full rounded-lg text-base font-medium shadow-sm" />
                 </form.AppForm>
             </form>
 
-            {/* Footer actions */}
-            <div className="flex flex-col items-center gap-2 mt-4">
-                {countdown > 0 && <p className="text-center text-sm text-muted-foreground">Code expires in {countdown} sec</p>}
-                <p className="text-center text-sm text-muted-foreground">
-                    Wrong email?{' '}
-                    <Link to="/signin" className="text-foreground font-semibold hover:underline">
-                        Edit
-                    </Link>
-                </p>
+            <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
+                {countdown > 0 ? <p>You can request another code in {countdown} sec.</p> : null}
                 {countdown === 0 && (
                     <Button
                         type="button"
                         variant="link"
                         onClick={() => resend.mutate()}
                         disabled={resendDisabled || resend.isPending}
-                        className="font-semibold text-foreground text-sm h-auto p-0 mt-2"
+                        className="h-auto p-0 font-semibold text-foreground"
                     >
-                        {resend.isPending ? 'Sending...' : 'Resend code'}
+                        {resend.isPending ? 'Sending code…' : 'Resend code'}
                     </Button>
                 )}
             </div>
-        </div>
+        </AuthScreen>
     )
 }

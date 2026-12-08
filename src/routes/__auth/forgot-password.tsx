@@ -2,6 +2,7 @@ import { useAppForm } from '@/components/shared/forms/form-context'
 import { useMutation } from '@tanstack/react-query'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { authApi } from '@/api/auth'
+import { AuthScreen } from '@/components/features/auth/auth-screen'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -38,10 +39,18 @@ function RouteComponent() {
     })
 
     return (
-        <div className="w-full flex flex-col gap-6">
-            <h1 className="text-2xl font-medium text-foreground mb-1">Forgot Password</h1>
-            <p className="text-sm text-muted-foreground mb-4">Enter your email and we'll send you a password reset link.</p>
-
+        <AuthScreen
+            title="Forgot password?"
+            description="Enter the email address associated with your account and we’ll send you a reset code."
+            footer={
+                <p className="text-center">
+                    Remember your password?{' '}
+                    <Link to="/signin" className="font-semibold text-foreground underline-offset-4 hover:underline">
+                        Sign in
+                    </Link>
+                </p>
+            }
+        >
             <form
                 className="flex flex-col gap-5"
                 autoComplete="off"
@@ -51,23 +60,13 @@ function RouteComponent() {
                 }}
             >
                 <form.AppField name="email">
-                    {(field) => <field.FormInput type="email" label="Email Address" placeholder="Enter Your Email" />}
+                    {(field) => <field.FormInput type="email" label="Email address" placeholder="name@company.com" autoComplete="email" />}
                 </form.AppField>
 
                 <form.AppForm>
-                    <form.FormSubmit
-                        label="Send Reset Link"
-                        className="w-full h-12 mt-2 text-base font-medium rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md border-none"
-                    />
+                    <form.FormSubmit label="Send reset code" className="mt-2 h-12 w-full rounded-lg text-base font-medium shadow-sm" />
                 </form.AppForm>
             </form>
-
-            <p className="text-center text-sm text-muted-foreground mt-4">
-                Remember your password?{' '}
-                <Link to="/signin" className="text-foreground font-semibold hover:underline">
-                    Sign in
-                </Link>
-            </p>
-        </div>
+        </AuthScreen>
     )
 }
