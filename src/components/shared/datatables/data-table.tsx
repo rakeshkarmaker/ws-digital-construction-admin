@@ -439,7 +439,7 @@ function DataTable<T extends RowData = any>({
                     }
 
                     if (typeof col.accessor === 'string') {
-                        return (row as Record<string, unknown>)[col.accessor as string]
+                        return (row as Record<string, unknown>)[col.accessor]
                     }
 
                     return (row as Record<string, unknown>)[col.key] ?? undefined

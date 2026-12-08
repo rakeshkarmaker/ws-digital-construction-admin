@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { SearchForm } from '@/components/layout/search-form'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
@@ -13,21 +14,19 @@ import { ArrowLeft, Bell, Info, PanelLeftIcon, Sparkles } from 'lucide-react'
 export function SiteHeader() {
     const { toggleSidebar } = useSidebar()
     const pathname = useRouterState({ select: (s) => s.location.pathname })
+    const pathSegments = pathname.split('/').filter(Boolean)
+    const isProjectSubroute = pathSegments[0] === 'projects' && pathSegments.length > 1
 
-    const moduleKey = getModuleByPath(pathname)
+    const moduleKey = getModuleByPath(pathname) ?? (pathSegments[0] === 'projects' ? 'projects' : undefined)
     const currentModule = moduleKey ? MODULES[moduleKey] : undefined
-    const formattedModule = currentModule
-        ? currentModule.title
-        : pathname
-              .split('/')
-              .filter(Boolean)
-              .pop()
-              ?.split('-')
-              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-              .join(' ') || 'Dashboard'
+    const formattedModule = getPageTitle(pathname, currentModule?.title)
 
     const CurrentIcon = moduleKey && MODULE_ICONS[moduleKey] ? MODULE_ICONS[moduleKey] : Sparkles
     const description = currentModule?.description
+
+    useEffect(() => {
+        document.title = `${formattedModule} | WS Digital Construction`
+    }, [formattedModule])
 
     return (
         <header className="sticky top-0 z-50 flex w-full items-center border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -88,11 +87,23 @@ export function SiteHeader() {
                                         </BreadcrumbLink>
                                     )}
                                 </BreadcrumbItem>
+                                {isProjectSubroute && (
+                                    <>
+                                        <BreadcrumbSeparator />
+                                        <BreadcrumbItem>
+                                            <BreadcrumbLink asChild>
+                                                <Link to="/projects" preload="intent">
+                                                    All Projects
+                                                </Link>
+                                            </BreadcrumbLink>
+                                        </BreadcrumbItem>
+                                    </>
+                                )}
                                 {moduleKey !== 'dashboard' && pathname !== '/' && (
                                     <>
                                         <BreadcrumbSeparator />
                                         <BreadcrumbItem>
-                                            {description ? (
+                                            {description && !isProjectSubroute ? (
                                                 <HoverCard openDelay={150} closeDelay={150}>
                                                     <HoverCardTrigger asChild>
                                                         <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md font-semibold text-foreground hover:bg-muted/80 hover:text-primary transition-colors cursor-help">
@@ -178,5 +189,26 @@ function ProjectBackLink({ pathname }: { pathname: string }) {
                 </Link>
             )}
         </Button>
+    )
+}
+
+function getPageTitle(pathname: string, moduleTitle?: string) {
+    const segments = pathname.split('/').filter(Boolean)
+    if (segments[0] === 'projects') {
+        if (segments.length === 1) return 'All Projects'
+        if (segments.length === 2) return 'Project Details'
+        if (segments[2] === 'scans') return segments.length > 3 ? '3D Scan Details' : '3D Scans'
+        if (segments[2] === 'photos') return 'Progress Photos'
+        if (segments[2] === 'documents') return 'Documents & Files'
+        if (segments[2] === 'documentation') return 'Documentation'
+    }
+
+    if (moduleTitle) return moduleTitle
+    return (
+        segments
+            .at(-1)
+            ?.split('-')
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ') || 'Dashboard'
     )
 }

@@ -1,7 +1,7 @@
 import { Label } from '@/components/ui/label'
 import { SidebarInput } from '@/components/ui/sidebar'
 import { SearchIcon } from 'lucide-react'
-import * as React from 'react'
+import type * as React from 'react'
 
 export function SearchForm({ className, ...props }: React.ComponentProps<'form'>) {
     return (

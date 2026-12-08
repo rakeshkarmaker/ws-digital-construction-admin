@@ -7,7 +7,7 @@ import {
     useReveal,
     useSkullet,
 } from 'skullet/react'
-import * as React from 'react'
+import type * as React from 'react'
 
 export interface SkeletonProps<T = unknown> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
     loading?: boolean

@@ -10,9 +10,10 @@ import {
     MouseSensor,
     TouchSensor,
     useSensor,
-    useSensors,
-    type DragEndEvent,
+    useSensors
+    
 } from '@dnd-kit/core'
+import type {DragEndEvent} from '@dnd-kit/core';
 import { restrictToHorizontalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'

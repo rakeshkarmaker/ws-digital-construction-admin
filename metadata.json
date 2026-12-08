@@ -1,6 +1,6 @@
 {
-  "name": "WS Digital Construction",
-  "description": "Manage construction projects, 3D scans, progress photos, and documentation.",
-  "permissions": [],
-  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+    "name": "WS Digital Construction",
+    "description": "Manage construction projects, 3D scans, progress photos, and documentation.",
+    "permissions": [],
+    "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -63,7 +63,7 @@ export const MODULES = {
         permissions: ['read'] as const,
     },
     notifications: {
-        title: 'Notification',
+        title: 'Notifications',
         path: '/notifications',
         description: 'Review project, scan, document, and progress photo updates.',
         permissions: ['read', 'create', 'update', 'delete'] as const,
