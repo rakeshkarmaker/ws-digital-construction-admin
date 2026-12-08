@@ -1,107 +1,114 @@
 {
-    "version": 1,
-    "skills": {
-        "architecture-decision-records": {
-            "source": "affaan-m/ECC",
-            "sourceType": "github",
-            "skillPath": "skills/architecture-decision-records/SKILL.md",
-            "computedHash": "8291e07421c0bac735aafb1107f8b43d3efb17197489936bacd36f09657a9307"
-        },
-        "caveman": {
-            "source": "juliusbrussee/caveman",
-            "sourceType": "github",
-            "skillPath": "skills/caveman/SKILL.md",
-            "computedHash": "723fb2a8bec1156c0f0b5bf020cc739ed09702b7726ec6377480038871339f6e"
-        },
-        "design-taste-frontend": {
-            "source": "leonxlnx/taste-skill",
-            "sourceType": "github",
-            "skillPath": "skills/taste-skill/SKILL.md",
-            "computedHash": "899b84384f74f540ea5284d9b2e9234e050998b42eacc805410b518d4226c0b3"
-        },
-        "dispatching-parallel-agents": {
-            "source": "obra/superpowers",
-            "sourceType": "github",
-            "skillPath": "skills/dispatching-parallel-agents/SKILL.md",
-            "computedHash": "85df55d2235a7623b315dac4bc340c14a37dcdc57c869c80a829e1a53a174689"
-        },
-        "find-skills": {
-            "source": "vercel-labs/skills",
-            "sourceType": "github",
-            "skillPath": "skills/find-skills/SKILL.md",
-            "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd"
-        },
-        "frontend-design": {
-            "source": "anthropics/skills",
-            "sourceType": "github",
-            "skillPath": "skills/frontend-design/SKILL.md",
-            "computedHash": "93f53fd1c0352d3d7ec17b8f73d7351bf76f4821e55d123c9d2abc2c53ba48e4"
-        },
-        "i18n-localization": {
-            "source": "sickn33/antigravity-awesome-skills",
-            "sourceType": "github",
-            "skillPath": "skills/i18n-localization/SKILL.md",
-            "computedHash": "ae8e1840d716a6e700eac1d6bc3d05d2f7270f7dc7fb9b47eca98c840e818e5d"
-        },
-        "lucide-icons": {
-            "source": "aksuharun/skills",
-            "sourceType": "github",
-            "skillPath": "lucide-icons/SKILL.md",
-            "computedHash": "73228ea1c3b27bde65735896ea53c7de8c1ed1f25838429bbca64415c0b6c257"
-        },
-        "motion-ui": {
-            "source": "affaan-m/ECC",
-            "sourceType": "github",
-            "skillPath": "skills/motion-ui/SKILL.md",
-            "computedHash": "63411a4e8804b8ede6e7647de461563fdf1b04e90a1fa165d2aca4f4d673e046"
-        },
-        "shadcn": {
-            "source": "shadcn/ui",
-            "sourceType": "github",
-            "skillPath": "skills/shadcn/SKILL.md",
-            "computedHash": "4f78ff7cd3a4f637b6fe30dbbab4a80a19dd63fa62d9352bed461ccfdbcbbf43"
-        },
-        "tanstack-pacer": {
-            "source": "tanstack-skills/tanstack-skills",
-            "sourceType": "github",
-            "skillPath": "plugins/tanstack-pacer/skills/tanstack-pacer/SKILL.md",
-            "computedHash": "9b2804e2c4bc36d9135d5a8ff06bd648cfc57529e3278662a57058c7339eabe5"
-        },
-        "tanstack-query": {
-            "source": "tanstack-skills/tanstack-skills",
-            "sourceType": "github",
-            "skillPath": "plugins/tanstack-query/skills/tanstack-query/SKILL.md",
-            "computedHash": "bfe2977e92667b84efeb4b12e5c3010807934aab2f7ac2b059241cd3da2a3e6e"
-        },
-        "tanstack-query-best-practices": {
-            "source": "deckardger/tanstack-agent-skills",
-            "sourceType": "github",
-            "skillPath": "skills/tanstack-query/SKILL.md",
-            "computedHash": "addf4358803d7746f7fe0475a3370d835775217e00dd5fc7bbd8a7d6c53d81e5"
-        },
-        "tanstack-router": {
-            "source": "tanstack-skills/tanstack-skills",
-            "sourceType": "github",
-            "skillPath": "plugins/tanstack-router/skills/tanstack-router/SKILL.md",
-            "computedHash": "6aba9066ca12bf6bb6eebec9c58f5d4e33b6b06e2b11bf263f5b7a5c18edc389"
-        },
-        "tanstack-table": {
-            "source": "tanstack-skills/tanstack-skills",
-            "sourceType": "github",
-            "skillPath": "plugins/tanstack-table/skills/tanstack-table/SKILL.md",
-            "computedHash": "5527e42e541ac26fc1157e49d58c399b95e44eb276ef3caa7576ab138558d593"
-        },
-        "ui-ux-pro-max": {
-            "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-            "sourceType": "github",
-            "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-            "computedHash": "648a7334f3dd6cc826e35d12c48318534caf75a2176d78ef1abd8e4a3cd15334"
-        },
-        "vercel-react-best-practices": {
-            "source": "vercel-labs/agent-skills",
-            "sourceType": "github",
-            "skillPath": "skills/react-best-practices/SKILL.md",
-            "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
-        }
+  "skills": {
+    "architecture-decision-records": {
+      "computedHash": "",
+      "skillPath": "skills/architecture-decision-records/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "caveman": {
+      "computedHash": "e74efa19b96130c4972274cfecf277f041a66ec4d87851059f0a3d1737c216b8",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "juliusbrussee/caveman",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "computedHash": "44f5bbbf437a1d5d08f2540a3db55c2e930395cbdc029276819e942dc158217b",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "dispatching-parallel-agents": {
+      "computedHash": "",
+      "skillPath": "skills/dispatching-parallel-agents/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "figma": {
+      "commit": "5740353986a68cdd236783815f363c09fa76afb6",
+      "computedHash": "8b33ef0be9ae3900b94dc6ad05b592bb8be200b1ca2b70ae74b615945f4419b2",
+      "skillPath": "skills/figma/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "computedHash": "",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "computedHash": "",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "i18n-localization": {
+      "computedHash": "",
+      "skillPath": "skills/i18n-localization/SKILL.md",
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "github"
+    },
+    "lucide-icons": {
+      "computedHash": "",
+      "skillPath": "lucide-icons/SKILL.md",
+      "source": "aksuharun/skills",
+      "sourceType": "github"
+    },
+    "motion-ui": {
+      "computedHash": "",
+      "skillPath": "skills/motion-ui/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "computedHash": "",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn/ui",
+      "sourceType": "github"
+    },
+    "tanstack-pacer": {
+      "computedHash": "",
+      "skillPath": "plugins/tanstack-pacer/skills/tanstack-pacer/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "tanstack-query": {
+      "computedHash": "",
+      "skillPath": "plugins/tanstack-query/skills/tanstack-query/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "tanstack-query-best-practices": {
+      "computedHash": "",
+      "skillPath": "skills/tanstack-query/SKILL.md",
+      "source": "deckardger/tanstack-agent-skills",
+      "sourceType": "github"
+    },
+    "tanstack-router": {
+      "computedHash": "0dc04f63713e7f4eb62add3aa2188abc5c5e2652b246e3e839197fa27a196dbb",
+      "skillPath": "plugins/tanstack-router/skills/tanstack-router/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "tanstack-table": {
+      "computedHash": "",
+      "skillPath": "plugins/tanstack-table/skills/tanstack-table/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "computedHash": "",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "computedHash": "",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
+  },
+  "version": 2
 }
