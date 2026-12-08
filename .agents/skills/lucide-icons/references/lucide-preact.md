@@ -9,19 +9,19 @@ npm install lucide-preact
 ## Basic Usage
 
 ```jsx
-import { Camera } from 'lucide-preact'
+import { Camera } from 'lucide-preact';
 
-const App = () => <Camera color="red" size={48} />
+const App = () => <Camera color="red" size={48} />;
 ```
 
 ## Props
 
-| name                  | type    | default      |
-| --------------------- | ------- | ------------ |
-| `size`                | number  | 24           |
-| `color`               | string  | currentColor |
-| `strokeWidth`         | number  | 2            |
-| `absoluteStrokeWidth` | boolean | false        |
+| name                  | type      | default      |
+| --------------------- | --------- | ------------ |
+| `size`                | number    | 24           |
+| `color`               | string    | currentColor |
+| `strokeWidth`         | number    | 2            |
+| `absoluteStrokeWidth` | boolean   | false        |
 
 > **Note:** Preact doesn't transform SVG attributes, so use kebab-case for SVG props (e.g., `stroke-linejoin` not `strokeLinejoin`).
 
@@ -30,12 +30,12 @@ Also accepts all SVG presentation attributes as props.
 ## Dynamic Icon Component
 
 ```jsx
-import { icons } from 'lucide-preact'
+import { icons } from 'lucide-preact';
 
 const Icon = ({ name, color, size }) => {
-    const LucideIcon = icons[name]
-    return <LucideIcon color={color} size={size} />
-}
+  const LucideIcon = icons[name];
+  return <LucideIcon color={color} size={size} />;
+};
 
 // Usage: <Icon name="house" />
 ```
@@ -43,8 +43,8 @@ const Icon = ({ name, color, size }) => {
 ## Custom / Lab Icons
 
 ```jsx
-import { Icon } from 'lucide-preact'
-import { coconut } from '@lucide/lab'
+import { Icon } from 'lucide-preact';
+import { coconut } from '@lucide/lab';
 
-const App = () => <Icon iconNode={coconut} />
+const App = () => <Icon iconNode={coconut} />;
 ```

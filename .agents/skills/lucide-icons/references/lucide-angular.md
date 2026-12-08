@@ -11,10 +11,10 @@ npm install lucide-angular
 ### Module-based
 
 ```ts
-import { LucideAngularModule, File, House, Menu } from 'lucide-angular'
+import { LucideAngularModule, File, House, Menu } from 'lucide-angular';
 
 @NgModule({
-    imports: [LucideAngularModule.pick({ File, House, Menu })],
+  imports: [LucideAngularModule.pick({ File, House, Menu })]
 })
 export class AppModule {}
 ```
@@ -22,16 +22,16 @@ export class AppModule {}
 ### Standalone Component
 
 ```ts
-import { Component } from '@angular/core'
-import { LucideAngularModule, FileIcon } from 'lucide-angular'
+import { Component } from '@angular/core';
+import { LucideAngularModule, FileIcon } from 'lucide-angular';
 
 @Component({
-    standalone: true,
-    imports: [LucideAngularModule],
-    template: `<lucide-icon [img]="FileIcon"></lucide-icon>`,
+  standalone: true,
+  imports: [LucideAngularModule],
+  template: `<lucide-icon [img]="FileIcon"></lucide-icon>`,
 })
 export class AppComponent {
-    readonly FileIcon = FileIcon
+  readonly FileIcon = FileIcon;
 }
 ```
 
@@ -50,12 +50,12 @@ export class AppComponent {
 
 ## Props
 
-| name                  | type    | default      |
-| --------------------- | ------- | ------------ |
-| `size`                | number  | 24           |
-| `color`               | string  | currentColor |
-| `strokeWidth`         | number  | 2            |
-| `absoluteStrokeWidth` | boolean | false        |
+| name                  | type      | default      |
+| --------------------- | --------- | ------------ |
+| `size`                | number    | 24           |
+| `color`               | string    | currentColor |
+| `strokeWidth`         | number    | 2            |
+| `absoluteStrokeWidth` | boolean   | false        |
 
 ```html
 <i-lucide name="house" [size]="48" color="red" [strokeWidth]="1"></i-lucide>
@@ -68,7 +68,7 @@ Inject `LucideIconConfig` in root component to set global defaults.
 ## Load All Icons (not recommended for production)
 
 ```ts
-import { icons } from 'lucide-angular'
+import { icons } from 'lucide-angular';
 LucideAngularModule.pick(icons)
 ```
 

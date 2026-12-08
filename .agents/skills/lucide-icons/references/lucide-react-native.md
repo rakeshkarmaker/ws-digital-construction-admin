@@ -12,37 +12,33 @@ npm install lucide-react-native
 ## Basic Usage
 
 ```jsx
-import { Camera } from 'lucide-react-native'
+import { Camera } from 'lucide-react-native';
 
-const App = () => <Camera color="red" size={48} />
+const App = () => <Camera color="red" size={48} />;
 ```
 
 ## Props
 
-| name                  | type    | default      |
-| --------------------- | ------- | ------------ |
-| `size`                | number  | 24           |
-| `color`               | string  | currentColor |
-| `strokeWidth`         | number  | 2            |
-| `absoluteStrokeWidth` | boolean | false        |
+| name                  | type      | default      |
+| --------------------- | --------- | ------------ |
+| `size`                | number    | 24           |
+| `color`               | string    | currentColor |
+| `strokeWidth`         | number    | 2            |
+| `absoluteStrokeWidth` | boolean   | false        |
 
 Also accepts all SVG attributes as props.
 
 ## Dynamic Icon Component
 
 ```tsx
-import * as icons from 'lucide-react-native/icons'
+import * as icons from 'lucide-react-native/icons';
 
-interface IconProps {
-    name: keyof typeof icons
-    color?: string
-    size?: number
-}
+interface IconProps { name: keyof typeof icons; color?: string; size?: number; }
 
 const Icon = ({ name, color, size }: IconProps) => {
-    const LucideIcon = icons[name]
-    return <LucideIcon color={color} size={size} />
-}
+  const LucideIcon = icons[name];
+  return <LucideIcon color={color} size={size} />;
+};
 
 // Usage: <Icon name="House" />
 ```
@@ -52,8 +48,8 @@ const Icon = ({ name, color, size }: IconProps) => {
 ## Custom / Lab Icons
 
 ```jsx
-import { Icon } from 'lucide-react-native'
-import { coconut } from '@lucide/lab'
+import { Icon } from 'lucide-react-native';
+import { coconut } from '@lucide/lab';
 
-const App = () => <Icon iconNode={coconut} />
+const App = () => <Icon iconNode={coconut} />;
 ```

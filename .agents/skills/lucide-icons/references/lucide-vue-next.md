@@ -10,23 +10,23 @@ npm install lucide-vue-next
 
 ```vue
 <script setup>
-import { Camera } from 'lucide-vue-next'
+import { Camera } from 'lucide-vue-next';
 </script>
 
 <template>
-    <Camera color="red" :size="32" />
+  <Camera color="red" :size="32" />
 </template>
 ```
 
 ## Props
 
-| name                  | type    | default      |
-| --------------------- | ------- | ------------ |
-| `size`                | number  | 24           |
-| `color`               | string  | currentColor |
-| `stroke-width`        | number  | 2            |
-| `absoluteStrokeWidth` | boolean | false        |
-| `default-class`       | string  | lucide-icon  |
+| name                  | type      | default      |
+| --------------------- | --------- | ------------ |
+| `size`                | number    | 24           |
+| `color`               | string    | currentColor |
+| `stroke-width`        | number    | 2            |
+| `absoluteStrokeWidth` | boolean   | false        |
+| `default-class`       | string    | lucide-icon  |
 
 Also accepts all SVG presentation attributes as props.
 
@@ -34,15 +34,15 @@ Also accepts all SVG presentation attributes as props.
 
 ```vue
 <script setup>
-import { computed } from 'vue'
-import * as icons from 'lucide-vue-next'
+import { computed } from 'vue';
+import * as icons from 'lucide-vue-next';
 
-const props = defineProps({ name: String })
-const icon = computed(() => icons[props.name])
+const props = defineProps({ name: String });
+const icon = computed(() => icons[props.name]);
 </script>
 
 <template>
-    <component :is="icon" />
+  <component :is="icon" />
 </template>
 ```
 
@@ -50,12 +50,12 @@ const icon = computed(() => icons[props.name])
 
 ```vue
 <script setup>
-import { Icon } from 'lucide-vue-next'
-import { baseball } from '@lucide/lab'
+import { Icon } from 'lucide-vue-next';
+import { baseball } from '@lucide/lab';
 </script>
 
 <template>
-    <Icon :iconNode="baseball" />
+  <Icon :iconNode="baseball" />
 </template>
 ```
 
@@ -63,6 +63,6 @@ import { baseball } from '@lucide/lab'
 
 ```vue
 <template>
-    <Camera aria-label="Take photo" />
+  <Camera aria-label="Take photo" />
 </template>
 ```

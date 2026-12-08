@@ -9,19 +9,21 @@ npm install lucide-react
 ## Basic Usage
 
 ```jsx
-import { Camera, Home, Settings } from 'lucide-react'
+import { Camera, Home, Settings } from 'lucide-react';
 
-const App = () => <Camera color="red" size={48} />
+const App = () => (
+  <Camera color="red" size={48} />
+);
 ```
 
 ## Props
 
-| name                  | type    | default      |
-| --------------------- | ------- | ------------ |
-| `size`                | number  | 24           |
-| `color`               | string  | currentColor |
-| `strokeWidth`         | number  | 2            |
-| `absoluteStrokeWidth` | boolean | false        |
+| name                  | type      | default      |
+| --------------------- | --------- | ------------ |
+| `size`                | number    | 24           |
+| `color`               | string    | currentColor |
+| `strokeWidth`         | number    | 2            |
+| `absoluteStrokeWidth` | boolean   | false        |
 
 Also accepts all SVG presentation attributes as props.
 
@@ -30,18 +32,18 @@ Also accepts all SVG presentation attributes as props.
 For CMS-driven or dynamic icon names:
 
 ```jsx
-import { DynamicIcon } from 'lucide-react/dynamic'
+import { DynamicIcon } from 'lucide-react/dynamic';
 
-;<DynamicIcon name="camera" color="red" size={48} />
+<DynamicIcon name="camera" color="red" size={48} />
 ```
 
 ## Custom / Lab Icons
 
 ```jsx
-import { Icon } from 'lucide-react'
-import { coconut } from '@lucide/lab'
+import { Icon } from 'lucide-react';
+import { coconut } from '@lucide/lab';
 
-;<Icon iconNode={coconut} />
+<Icon iconNode={coconut} />
 ```
 
 ## Accessibility
