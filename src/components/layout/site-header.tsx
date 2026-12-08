@@ -8,7 +8,7 @@ import { ModeToggle } from '@/components/layout/mode-toggle'
 import { getModuleByPath, MODULES } from '@/lib/module'
 import { MODULE_ICONS } from '@/lib/module-icons'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Bell, Info, PanelLeftIcon, Sparkles } from 'lucide-react'
+import { ArrowLeft, Bell, Info, PanelLeftIcon, Sparkles } from 'lucide-react'
 
 export function SiteHeader() {
     const { toggleSidebar } = useSidebar()
@@ -46,11 +46,14 @@ export function SiteHeader() {
                     <div className="flex items-center gap-3">
                         <Link to="/" preload="intent" className="flex items-center gap-2 group">
                             <div className="flex items-center justify-center size-8 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                                <img src="/logo.avif" alt="AZ Sports" className="size-5 object-contain" />
+                                <img src="/company/ws-digital-construction.png" alt="" className="size-7 object-contain" />
                             </div>
-                            <span className="font-bold text-sm tracking-tight text-foreground hidden md:inline-block">AZ Sports</span>
+                            <span className="font-bold text-sm tracking-tight text-foreground hidden md:inline-block">
+                                WS Digital Construction
+                            </span>
                         </Link>
                         <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden md:block" />
+                        <ProjectBackLink pathname={pathname} />
                         <Breadcrumb className="hidden sm:block">
                             <BreadcrumbList className="text-xs">
                                 <BreadcrumbItem>
@@ -71,7 +74,7 @@ export function SiteHeader() {
                                                         <h4 className="text-sm font-semibold text-foreground">Dashboard</h4>
                                                         <p className="text-xs text-muted-foreground leading-relaxed">
                                                             {description ||
-                                                                'Monitor AZ Sports sales, orders, customers, and fulfillment performance.'}
+                                                                'Review your projects, 3D scans, and construction documentation.'}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -147,5 +150,33 @@ export function SiteHeader() {
                 </div>
             </div>
         </header>
+    )
+}
+
+function ProjectBackLink({ pathname }: { pathname: string }) {
+    const segments = pathname.split('/').filter(Boolean)
+    if (segments[0] !== 'projects' || !segments[1]) return null
+
+    const projectId = segments[1]
+    const isScanDetails = segments[2] === 'scans' && segments.length > 3
+    const isProjectDetails = segments.length === 2
+    const label = isProjectDetails ? 'Back to all projects' : isScanDetails ? 'Back to 3D scans' : 'Back to project details'
+
+    return (
+        <Button variant="ghost" size="icon" className="size-8 shrink-0 text-muted-foreground hover:text-foreground" asChild>
+            {isProjectDetails ? (
+                <Link to="/projects" aria-label={label}>
+                    <ArrowLeft className="size-4" />
+                </Link>
+            ) : isScanDetails ? (
+                <Link to="/projects/$projectId/scans" params={{ projectId }} aria-label={label}>
+                    <ArrowLeft className="size-4" />
+                </Link>
+            ) : (
+                <Link to="/projects/$projectId" params={{ projectId }} aria-label={label}>
+                    <ArrowLeft className="size-4" />
+                </Link>
+            )}
+        </Button>
     )
 }
