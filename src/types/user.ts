@@ -1,12 +1,12 @@
 import type { PermissionKey } from '@/lib/module'
 
-/** Administrator roles for the AZ Sports dashboard */
+/** Roles for the WS Digital Construction workspace */
 export type AdminRole = 'ADMIN' | 'MANAGER' | 'STAFF'
 
 /** Permissions for a specific module */
 export type ModulePermissions = Record<string, PermissionKey[]>
 
-/** Administrator account for the AZ Sports ecommerce dashboard */
+/** Administrator account for the project workspace */
 export interface AdminUser {
     id: string
     name: string
@@ -21,18 +21,4 @@ export interface AdminUser {
 export interface AuthSession {
     user: AdminUser
     expiresAt?: string
-}
-
-/** Regular user type (for user management module) */
-export type User = {
-    id: number
-    name: string
-    image: string
-    email: string
-    joinDate?: string
-    phone?: string
-    orders?: number
-    role?: 'User' | 'Moderator'
-    verification?: 'Verified' | 'Unverified'
-    status: 'Active' | 'Suspended'
 }

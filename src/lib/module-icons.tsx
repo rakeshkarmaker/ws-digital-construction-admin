@@ -1,18 +1,4 @@
-import {
-    LayoutDashboard,
-    UsersRound,
-    Settings,
-    CreditCard,
-    Bell,
-    Package,
-    Tags,
-    ShoppingBag,
-    Box,
-    Percent,
-    BarChart3,
-    Repeat,
-    Briefcase,
-} from 'lucide-react'
+import { LayoutDashboard, FolderKanban, Bell, Headset, Building2, UserRound, LockKeyhole } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ModuleKey } from './module'
 
@@ -22,16 +8,10 @@ import type { ModuleKey } from './module'
  */
 export const MODULE_ICONS: Record<ModuleKey, LucideIcon> = {
     dashboard: LayoutDashboard,
-    'user-management': UsersRound,
-    'provider-management': Briefcase,
-    payments: CreditCard,
+    projects: FolderKanban,
+    'company-information': Building2,
+    profile: UserRound,
+    'change-password': LockKeyhole,
+    support: Headset,
     notifications: Bell,
-    settings: Settings,
-    products: Package,
-    categories: Tags,
-    orders: ShoppingBag,
-    inventory: Box,
-    'dynamic-pricing': Percent,
-    reports: BarChart3,
-    subscriptions: Repeat,
 }

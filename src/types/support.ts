@@ -5,3 +5,10 @@ export type SupportTicket = {
     date: string
     status: 'Open' | 'Pending' | 'Resolved'
 }
+
+export interface SupportInformation {
+    email: string
+    phone: string
+    address: string
+    responseTimes: string[]
+}

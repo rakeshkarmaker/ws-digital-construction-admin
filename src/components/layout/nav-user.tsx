@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Bell, ChevronsUpDownIcon, LogOutIcon, Settings, ShieldCheck, Sparkles, UserCheck } from 'lucide-react'
+import { Bell, ChevronsUpDownIcon, LogOutIcon, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import type { AdminUser } from '@/types/user'
 
@@ -107,18 +107,6 @@ export function NavUser({ user }: { user?: AdminUser }) {
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                             <DropdownMenuItem asChild className="cursor-pointer">
-                                <Link to="/settings">
-                                    <Settings className="size-4" />
-                                    <span>Store Settings</span>
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild className="cursor-pointer">
-                                <Link to="/user-management">
-                                    <UserCheck className="size-4" />
-                                    <span>Account & Staff</span>
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild className="cursor-pointer">
                                 <Link to="/notifications">
                                     <Bell className="size-4" />
                                     <span>Activity Alerts</span>
@@ -131,7 +119,7 @@ export function NavUser({ user }: { user?: AdminUser }) {
                             className="cursor-pointer text-xs text-muted-foreground"
                         >
                             <Sparkles className="size-4 text-amber-500" />
-                            <span>AZ Sports Enterprise Plan</span>
+                            <span>Project Workspace</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <AlertDialog>
@@ -146,7 +134,7 @@ export function NavUser({ user }: { user?: AdminUser }) {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>Sign out of AZ Sports Admin?</AlertDialogTitle>
+                                    <AlertDialogTitle>Sign out of your account?</AlertDialogTitle>
                                     <AlertDialogDescription>
                                         You will end your active session and be returned to the sign-in screen.
                                     </AlertDialogDescription>

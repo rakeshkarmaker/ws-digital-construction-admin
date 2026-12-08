@@ -1,4 +1,4 @@
-import type { SupportTicket } from '@/types/support'
+import type { SupportInformation, SupportTicket } from '@/types/support'
 
 const mockTickets: SupportTicket[] = [
     {
@@ -46,6 +46,16 @@ const mockTickets: SupportTicket[] = [
 ]
 
 export const supportApi = {
+    information: async (): Promise<SupportInformation> => ({
+        email: 'support@wsdigitalconstruction.com',
+        phone: '+1 (512) 555-0180',
+        address: '800 Congress Ave, Suite 1400, Austin, TX 78701',
+        responseTimes: [
+            'General inquiries - reply within one business day.',
+            'Scan or document access issues - same business day.',
+            'Urgent project matters call the support phone line.',
+        ],
+    }),
     list: async (_params?: Record<string, string | number | boolean | undefined>) => {
         await new Promise((r) => setTimeout(r, 500))
         return {

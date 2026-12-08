@@ -14,7 +14,7 @@
  *   3. Add an icon for it in `src/lib/module-icons.tsx`.
  *
  * Consumers (all derived — never duplicate the list elsewhere):
- *   - `app-sidebar.tsx`           → sidebar links
+ *   - `nav-main.tsx`              → sidebar links (derived from `MODULE_KEYS`)
  *   - `__main/route.tsx`          → breadcrumb labels
  *   - `form-module-map.tsx`       → role permission matrix
  *   - `permission.tsx`            → hasRoutePermission
@@ -29,80 +29,44 @@ export const MODULES = {
     dashboard: {
         title: 'Dashboard',
         path: '/',
-        description: 'Monitor AZ Sports sales, orders, customers, and fulfillment performance.',
+        description: 'Review your projects, 3D scans, and construction documentation.',
         permissions: ['read'] as const,
     },
-    'user-management': {
-        title: 'User Management',
-        path: '/user-management',
-        description: 'Review customer accounts, order activity, and account status.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    'provider-management': {
-        title: 'Provider Management',
-        path: '/provider-management',
-        description: 'Manage service providers, business profiles, and subscription tiers.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    products: {
-        title: 'Products',
-        path: '/products',
-        description: 'Manage the AZ Sports product catalog, pricing, and availability.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    categories: {
-        title: 'Categories',
-        path: '/categories',
-        description: 'Organize sportswear and merchandise into storefront categories.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    orders: {
-        title: 'Orders',
-        path: '/orders',
-        description: 'Track customer orders from payment through delivery.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    inventory: {
-        title: 'Inventory',
-        path: '/inventory',
-        description: 'Monitor stock levels, low-stock alerts, and fulfillment inventory.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    'dynamic-pricing': {
-        title: 'Dynamic Pricing',
-        path: '/dynamic-pricing',
-        description: 'Configure promotional discounts, clearance rules, and price adjustments.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    reports: {
-        title: 'Reports',
-        path: '/reports',
-        description: 'Analyze sales, customer, order, and inventory performance.',
+    projects: {
+        title: 'All Projects',
+        path: '/projects',
+        description: 'Manage all registered projects and their activities.',
         permissions: ['read'] as const,
     },
-    payments: {
-        title: 'Payments',
-        path: '/payments',
-        description: 'Review ecommerce payment transactions, refunds, and settlement status.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
+    'company-information': {
+        title: 'Company Information',
+        path: '/company-information',
+        description: 'View company contact details and construction services.',
+        permissions: ['read'] as const,
+    },
+    profile: {
+        title: 'Profile',
+        path: '/profile',
+        description: 'Update your account name, email, and profile image.',
+        permissions: ['read', 'update'] as const,
+    },
+    'change-password': {
+        title: 'Change Password',
+        path: '/change-password',
+        description: 'Change your account password.',
+        permissions: ['read', 'update'] as const,
+    },
+    support: {
+        title: 'Help & Support',
+        path: '/support',
+        description: 'Find support contact details and expected response times.',
+        permissions: ['read'] as const,
     },
     notifications: {
-        title: 'Notifications',
+        title: 'Notification',
         path: '/notifications',
-        description: 'Send order, promotion, and storefront notification campaigns.',
+        description: 'Review project, scan, document, and progress photo updates.',
         permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    subscriptions: {
-        title: 'Subscriptions',
-        path: '/subscriptions',
-        description: 'Manage subscription plans, pricing, and subscriber access.',
-        permissions: ['read', 'create', 'update', 'delete'] as const,
-    },
-    settings: {
-        title: 'Settings',
-        path: '/settings',
-        description: 'Manage AZ Sports store details, administrator profile, security, and policies.',
-        permissions: ['read', 'update'] as const,
     },
 } as const
 

@@ -44,8 +44,8 @@ function RouteComponent() {
     return (
         <div className="w-full flex flex-col gap-6">
             <div className="mb-4 text-center">
-                <h1 className="text-2xl font-semibold text-foreground">Welcome to AZ Sports</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Sign in to manage your ecommerce store.</p>
+                <h1 className="text-2xl font-semibold text-foreground">Welcome to WS Digital Construction</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Sign in to manage your construction projects.</p>
             </div>
 
             <form

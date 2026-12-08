@@ -17,6 +17,15 @@ export function applyFilters<T>(items: T[], filters: FilterState[], getFieldValu
             const valStr = String(itemValue).toLowerCase()
             const filterValStr = String(value).toLowerCase()
 
+            if (condition === 'is any of' && Array.isArray(value)) {
+                if (!value.some((candidate) => valStr === candidate.toLowerCase())) return false
+                continue
+            }
+            if (condition === 'is none of' && Array.isArray(value)) {
+                if (value.some((candidate) => valStr === candidate.toLowerCase())) return false
+                continue
+            }
+
             if (!value && !['is empty', 'is not empty'].includes(condition)) {
                 continue
             }

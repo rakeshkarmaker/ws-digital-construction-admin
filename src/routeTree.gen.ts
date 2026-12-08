@@ -16,18 +16,21 @@ import { Route as _authResetPasswordRouteImport } from './routes/__auth/reset-pa
 import { Route as _authSigninRouteImport } from './routes/__auth/signin'
 import { Route as _authVerificationRouteImport } from './routes/__auth/verification'
 import { Route as _mainIndexRouteImport } from './routes/__main/index'
-import { Route as _mainCategoriesRouteImport } from './routes/__main/categories'
-import { Route as _mainDynamicPricingRouteImport } from './routes/__main/dynamic-pricing'
-import { Route as _mainInventoryRouteImport } from './routes/__main/inventory'
+import { Route as _mainChangePasswordRouteImport } from './routes/__main/change-password'
+import { Route as _mainCompanyInformationRouteImport } from './routes/__main/company-information'
 import { Route as _mainNotificationsRouteImport } from './routes/__main/notifications'
-import { Route as _mainOrdersRouteImport } from './routes/__main/orders'
-import { Route as _mainPaymentsRouteImport } from './routes/__main/payments'
-import { Route as _mainProductsRouteImport } from './routes/__main/products'
-import { Route as _mainProviderManagementRouteImport } from './routes/__main/provider-management'
-import { Route as _mainReportsRouteImport } from './routes/__main/reports'
-import { Route as _mainSettingsRouteImport } from './routes/__main/settings'
-import { Route as _mainSubscriptionsRouteImport } from './routes/__main/subscriptions'
-import { Route as _mainUserManagementRouteImport } from './routes/__main/user-management'
+import { Route as _mainProfileRouteImport } from './routes/__main/profile'
+import { Route as _mainProjectsRouteImport } from './routes/__main/projects'
+import { Route as _mainSupportRouteImport } from './routes/__main/support'
+import { Route as _mainProjectsIndexRouteImport } from './routes/__main/projects/index'
+import { Route as _mainProjectsProjectIdRouteImport } from './routes/__main/projects/$projectId'
+import { Route as _mainProjectsProjectIdIndexRouteImport } from './routes/__main/projects/$projectId/index'
+import { Route as _mainProjectsProjectIdDocumentationRouteImport } from './routes/__main/projects/$projectId/documentation'
+import { Route as _mainProjectsProjectIdDocumentsRouteImport } from './routes/__main/projects/$projectId/documents'
+import { Route as _mainProjectsProjectIdPhotosRouteImport } from './routes/__main/projects/$projectId/photos'
+import { Route as _mainProjectsProjectIdScansRouteImport } from './routes/__main/projects/$projectId/scans'
+import { Route as _mainProjectsProjectIdScansIndexRouteImport } from './routes/__main/projects/$projectId/scans/index'
+import { Route as _mainProjectsProjectIdScansScanIdRouteImport } from './routes/__main/projects/$projectId/scans/$scanId'
 
 const _authRouteRoute = _authRouteRouteImport.update({
   id: '/__auth',
@@ -62,19 +65,14 @@ const _mainIndexRoute = _mainIndexRouteImport.update({
   path: '/',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainCategoriesRoute = _mainCategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
+const _mainChangePasswordRoute = _mainChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainDynamicPricingRoute = _mainDynamicPricingRouteImport.update({
-  id: '/dynamic-pricing',
-  path: '/dynamic-pricing',
-  getParentRoute: () => _mainRouteRoute,
-} as any)
-const _mainInventoryRoute = _mainInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
+const _mainCompanyInformationRoute = _mainCompanyInformationRouteImport.update({
+  id: '/company-information',
+  path: '/company-information',
   getParentRoute: () => _mainRouteRoute,
 } as any)
 const _mainNotificationsRoute = _mainNotificationsRouteImport.update({
@@ -82,46 +80,73 @@ const _mainNotificationsRoute = _mainNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainOrdersRoute = _mainOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
+const _mainProfileRoute = _mainProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainPaymentsRoute = _mainPaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
+const _mainProjectsRoute = _mainProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainProductsRoute = _mainProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
+const _mainSupportRoute = _mainSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => _mainRouteRoute,
 } as any)
-const _mainProviderManagementRoute = _mainProviderManagementRouteImport.update({
-  id: '/provider-management',
-  path: '/provider-management',
-  getParentRoute: () => _mainRouteRoute,
+const _mainProjectsIndexRoute = _mainProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => _mainProjectsRoute,
 } as any)
-const _mainReportsRoute = _mainReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => _mainRouteRoute,
+const _mainProjectsProjectIdRoute = _mainProjectsProjectIdRouteImport.update({
+  id: '/$projectId',
+  path: '/$projectId',
+  getParentRoute: () => _mainProjectsRoute,
 } as any)
-const _mainSettingsRoute = _mainSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => _mainRouteRoute,
-} as any)
-const _mainSubscriptionsRoute = _mainSubscriptionsRouteImport.update({
-  id: '/subscriptions',
-  path: '/subscriptions',
-  getParentRoute: () => _mainRouteRoute,
-} as any)
-const _mainUserManagementRoute = _mainUserManagementRouteImport.update({
-  id: '/user-management',
-  path: '/user-management',
-  getParentRoute: () => _mainRouteRoute,
-} as any)
+const _mainProjectsProjectIdIndexRoute =
+  _mainProjectsProjectIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => _mainProjectsProjectIdRoute,
+  } as any)
+const _mainProjectsProjectIdDocumentationRoute =
+  _mainProjectsProjectIdDocumentationRouteImport.update({
+    id: '/documentation',
+    path: '/documentation',
+    getParentRoute: () => _mainProjectsProjectIdRoute,
+  } as any)
+const _mainProjectsProjectIdDocumentsRoute =
+  _mainProjectsProjectIdDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => _mainProjectsProjectIdRoute,
+  } as any)
+const _mainProjectsProjectIdPhotosRoute =
+  _mainProjectsProjectIdPhotosRouteImport.update({
+    id: '/photos',
+    path: '/photos',
+    getParentRoute: () => _mainProjectsProjectIdRoute,
+  } as any)
+const _mainProjectsProjectIdScansRoute =
+  _mainProjectsProjectIdScansRouteImport.update({
+    id: '/scans',
+    path: '/scans',
+    getParentRoute: () => _mainProjectsProjectIdRoute,
+  } as any)
+const _mainProjectsProjectIdScansIndexRoute =
+  _mainProjectsProjectIdScansIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => _mainProjectsProjectIdScansRoute,
+  } as any)
+const _mainProjectsProjectIdScansScanIdRoute =
+  _mainProjectsProjectIdScansScanIdRouteImport.update({
+    id: '/$scanId',
+    path: '/$scanId',
+    getParentRoute: () => _mainProjectsProjectIdScansRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof _mainIndexRoute
@@ -129,18 +154,21 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof _authResetPasswordRoute
   '/signin': typeof _authSigninRoute
   '/verification': typeof _authVerificationRoute
-  '/categories': typeof _mainCategoriesRoute
-  '/dynamic-pricing': typeof _mainDynamicPricingRoute
-  '/inventory': typeof _mainInventoryRoute
+  '/change-password': typeof _mainChangePasswordRoute
+  '/company-information': typeof _mainCompanyInformationRoute
   '/notifications': typeof _mainNotificationsRoute
-  '/orders': typeof _mainOrdersRoute
-  '/payments': typeof _mainPaymentsRoute
-  '/products': typeof _mainProductsRoute
-  '/provider-management': typeof _mainProviderManagementRoute
-  '/reports': typeof _mainReportsRoute
-  '/settings': typeof _mainSettingsRoute
-  '/subscriptions': typeof _mainSubscriptionsRoute
-  '/user-management': typeof _mainUserManagementRoute
+  '/profile': typeof _mainProfileRoute
+  '/projects': typeof _mainProjectsRouteWithChildren
+  '/support': typeof _mainSupportRoute
+  '/projects/$projectId': typeof _mainProjectsProjectIdRouteWithChildren
+  '/projects/': typeof _mainProjectsIndexRoute
+  '/projects/$projectId/documentation': typeof _mainProjectsProjectIdDocumentationRoute
+  '/projects/$projectId/documents': typeof _mainProjectsProjectIdDocumentsRoute
+  '/projects/$projectId/photos': typeof _mainProjectsProjectIdPhotosRoute
+  '/projects/$projectId/scans': typeof _mainProjectsProjectIdScansRouteWithChildren
+  '/projects/$projectId/': typeof _mainProjectsProjectIdIndexRoute
+  '/projects/$projectId/scans/$scanId': typeof _mainProjectsProjectIdScansScanIdRoute
+  '/projects/$projectId/scans/': typeof _mainProjectsProjectIdScansIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof _mainIndexRoute
@@ -148,18 +176,18 @@ export interface FileRoutesByTo {
   '/reset-password': typeof _authResetPasswordRoute
   '/signin': typeof _authSigninRoute
   '/verification': typeof _authVerificationRoute
-  '/categories': typeof _mainCategoriesRoute
-  '/dynamic-pricing': typeof _mainDynamicPricingRoute
-  '/inventory': typeof _mainInventoryRoute
+  '/change-password': typeof _mainChangePasswordRoute
+  '/company-information': typeof _mainCompanyInformationRoute
   '/notifications': typeof _mainNotificationsRoute
-  '/orders': typeof _mainOrdersRoute
-  '/payments': typeof _mainPaymentsRoute
-  '/products': typeof _mainProductsRoute
-  '/provider-management': typeof _mainProviderManagementRoute
-  '/reports': typeof _mainReportsRoute
-  '/settings': typeof _mainSettingsRoute
-  '/subscriptions': typeof _mainSubscriptionsRoute
-  '/user-management': typeof _mainUserManagementRoute
+  '/profile': typeof _mainProfileRoute
+  '/support': typeof _mainSupportRoute
+  '/projects': typeof _mainProjectsIndexRoute
+  '/projects/$projectId/documentation': typeof _mainProjectsProjectIdDocumentationRoute
+  '/projects/$projectId/documents': typeof _mainProjectsProjectIdDocumentsRoute
+  '/projects/$projectId/photos': typeof _mainProjectsProjectIdPhotosRoute
+  '/projects/$projectId': typeof _mainProjectsProjectIdIndexRoute
+  '/projects/$projectId/scans/$scanId': typeof _mainProjectsProjectIdScansScanIdRoute
+  '/projects/$projectId/scans': typeof _mainProjectsProjectIdScansIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,19 +197,22 @@ export interface FileRoutesById {
   '/__auth/reset-password': typeof _authResetPasswordRoute
   '/__auth/signin': typeof _authSigninRoute
   '/__auth/verification': typeof _authVerificationRoute
-  '/__main/categories': typeof _mainCategoriesRoute
-  '/__main/dynamic-pricing': typeof _mainDynamicPricingRoute
-  '/__main/inventory': typeof _mainInventoryRoute
+  '/__main/change-password': typeof _mainChangePasswordRoute
+  '/__main/company-information': typeof _mainCompanyInformationRoute
   '/__main/notifications': typeof _mainNotificationsRoute
-  '/__main/orders': typeof _mainOrdersRoute
-  '/__main/payments': typeof _mainPaymentsRoute
-  '/__main/products': typeof _mainProductsRoute
-  '/__main/provider-management': typeof _mainProviderManagementRoute
-  '/__main/reports': typeof _mainReportsRoute
-  '/__main/settings': typeof _mainSettingsRoute
-  '/__main/subscriptions': typeof _mainSubscriptionsRoute
-  '/__main/user-management': typeof _mainUserManagementRoute
+  '/__main/profile': typeof _mainProfileRoute
+  '/__main/projects': typeof _mainProjectsRouteWithChildren
+  '/__main/support': typeof _mainSupportRoute
   '/__main/': typeof _mainIndexRoute
+  '/__main/projects/$projectId': typeof _mainProjectsProjectIdRouteWithChildren
+  '/__main/projects/': typeof _mainProjectsIndexRoute
+  '/__main/projects/$projectId/documentation': typeof _mainProjectsProjectIdDocumentationRoute
+  '/__main/projects/$projectId/documents': typeof _mainProjectsProjectIdDocumentsRoute
+  '/__main/projects/$projectId/photos': typeof _mainProjectsProjectIdPhotosRoute
+  '/__main/projects/$projectId/scans': typeof _mainProjectsProjectIdScansRouteWithChildren
+  '/__main/projects/$projectId/': typeof _mainProjectsProjectIdIndexRoute
+  '/__main/projects/$projectId/scans/$scanId': typeof _mainProjectsProjectIdScansScanIdRoute
+  '/__main/projects/$projectId/scans/': typeof _mainProjectsProjectIdScansIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,18 +222,21 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signin'
     | '/verification'
-    | '/categories'
-    | '/dynamic-pricing'
-    | '/inventory'
+    | '/change-password'
+    | '/company-information'
     | '/notifications'
-    | '/orders'
-    | '/payments'
-    | '/products'
-    | '/provider-management'
-    | '/reports'
-    | '/settings'
-    | '/subscriptions'
-    | '/user-management'
+    | '/profile'
+    | '/projects'
+    | '/support'
+    | '/projects/$projectId'
+    | '/projects/'
+    | '/projects/$projectId/documentation'
+    | '/projects/$projectId/documents'
+    | '/projects/$projectId/photos'
+    | '/projects/$projectId/scans'
+    | '/projects/$projectId/'
+    | '/projects/$projectId/scans/$scanId'
+    | '/projects/$projectId/scans/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,18 +244,18 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signin'
     | '/verification'
-    | '/categories'
-    | '/dynamic-pricing'
-    | '/inventory'
+    | '/change-password'
+    | '/company-information'
     | '/notifications'
-    | '/orders'
-    | '/payments'
-    | '/products'
-    | '/provider-management'
-    | '/reports'
-    | '/settings'
-    | '/subscriptions'
-    | '/user-management'
+    | '/profile'
+    | '/support'
+    | '/projects'
+    | '/projects/$projectId/documentation'
+    | '/projects/$projectId/documents'
+    | '/projects/$projectId/photos'
+    | '/projects/$projectId'
+    | '/projects/$projectId/scans/$scanId'
+    | '/projects/$projectId/scans'
   id:
     | '__root__'
     | '/__auth'
@@ -230,19 +264,22 @@ export interface FileRouteTypes {
     | '/__auth/reset-password'
     | '/__auth/signin'
     | '/__auth/verification'
-    | '/__main/categories'
-    | '/__main/dynamic-pricing'
-    | '/__main/inventory'
+    | '/__main/change-password'
+    | '/__main/company-information'
     | '/__main/notifications'
-    | '/__main/orders'
-    | '/__main/payments'
-    | '/__main/products'
-    | '/__main/provider-management'
-    | '/__main/reports'
-    | '/__main/settings'
-    | '/__main/subscriptions'
-    | '/__main/user-management'
+    | '/__main/profile'
+    | '/__main/projects'
+    | '/__main/support'
     | '/__main/'
+    | '/__main/projects/$projectId'
+    | '/__main/projects/'
+    | '/__main/projects/$projectId/documentation'
+    | '/__main/projects/$projectId/documents'
+    | '/__main/projects/$projectId/photos'
+    | '/__main/projects/$projectId/scans'
+    | '/__main/projects/$projectId/'
+    | '/__main/projects/$projectId/scans/$scanId'
+    | '/__main/projects/$projectId/scans/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,25 +338,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _mainIndexRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/categories': {
-      id: '/__main/categories'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof _mainCategoriesRouteImport
+    '/__main/change-password': {
+      id: '/__main/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof _mainChangePasswordRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/dynamic-pricing': {
-      id: '/__main/dynamic-pricing'
-      path: '/dynamic-pricing'
-      fullPath: '/dynamic-pricing'
-      preLoaderRoute: typeof _mainDynamicPricingRouteImport
-      parentRoute: typeof _mainRouteRoute
-    }
-    '/__main/inventory': {
-      id: '/__main/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof _mainInventoryRouteImport
+    '/__main/company-information': {
+      id: '/__main/company-information'
+      path: '/company-information'
+      fullPath: '/company-information'
+      preLoaderRoute: typeof _mainCompanyInformationRouteImport
       parentRoute: typeof _mainRouteRoute
     }
     '/__main/notifications': {
@@ -329,61 +359,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _mainNotificationsRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/orders': {
-      id: '/__main/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof _mainOrdersRouteImport
+    '/__main/profile': {
+      id: '/__main/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof _mainProfileRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/payments': {
-      id: '/__main/payments'
-      path: '/payments'
-      fullPath: '/payments'
-      preLoaderRoute: typeof _mainPaymentsRouteImport
+    '/__main/projects': {
+      id: '/__main/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof _mainProjectsRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/products': {
-      id: '/__main/products'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof _mainProductsRouteImport
+    '/__main/support': {
+      id: '/__main/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof _mainSupportRouteImport
       parentRoute: typeof _mainRouteRoute
     }
-    '/__main/provider-management': {
-      id: '/__main/provider-management'
-      path: '/provider-management'
-      fullPath: '/provider-management'
-      preLoaderRoute: typeof _mainProviderManagementRouteImport
-      parentRoute: typeof _mainRouteRoute
+    '/__main/projects/': {
+      id: '/__main/projects/'
+      path: '/'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof _mainProjectsIndexRouteImport
+      parentRoute: typeof _mainProjectsRoute
     }
-    '/__main/reports': {
-      id: '/__main/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof _mainReportsRouteImport
-      parentRoute: typeof _mainRouteRoute
+    '/__main/projects/$projectId': {
+      id: '/__main/projects/$projectId'
+      path: '/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof _mainProjectsProjectIdRouteImport
+      parentRoute: typeof _mainProjectsRoute
     }
-    '/__main/settings': {
-      id: '/__main/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof _mainSettingsRouteImport
-      parentRoute: typeof _mainRouteRoute
+    '/__main/projects/$projectId/': {
+      id: '/__main/projects/$projectId/'
+      path: '/'
+      fullPath: '/projects/$projectId/'
+      preLoaderRoute: typeof _mainProjectsProjectIdIndexRouteImport
+      parentRoute: typeof _mainProjectsProjectIdRoute
     }
-    '/__main/subscriptions': {
-      id: '/__main/subscriptions'
-      path: '/subscriptions'
-      fullPath: '/subscriptions'
-      preLoaderRoute: typeof _mainSubscriptionsRouteImport
-      parentRoute: typeof _mainRouteRoute
+    '/__main/projects/$projectId/documentation': {
+      id: '/__main/projects/$projectId/documentation'
+      path: '/documentation'
+      fullPath: '/projects/$projectId/documentation'
+      preLoaderRoute: typeof _mainProjectsProjectIdDocumentationRouteImport
+      parentRoute: typeof _mainProjectsProjectIdRoute
     }
-    '/__main/user-management': {
-      id: '/__main/user-management'
-      path: '/user-management'
-      fullPath: '/user-management'
-      preLoaderRoute: typeof _mainUserManagementRouteImport
-      parentRoute: typeof _mainRouteRoute
+    '/__main/projects/$projectId/documents': {
+      id: '/__main/projects/$projectId/documents'
+      path: '/documents'
+      fullPath: '/projects/$projectId/documents'
+      preLoaderRoute: typeof _mainProjectsProjectIdDocumentsRouteImport
+      parentRoute: typeof _mainProjectsProjectIdRoute
+    }
+    '/__main/projects/$projectId/photos': {
+      id: '/__main/projects/$projectId/photos'
+      path: '/photos'
+      fullPath: '/projects/$projectId/photos'
+      preLoaderRoute: typeof _mainProjectsProjectIdPhotosRouteImport
+      parentRoute: typeof _mainProjectsProjectIdRoute
+    }
+    '/__main/projects/$projectId/scans': {
+      id: '/__main/projects/$projectId/scans'
+      path: '/scans'
+      fullPath: '/projects/$projectId/scans'
+      preLoaderRoute: typeof _mainProjectsProjectIdScansRouteImport
+      parentRoute: typeof _mainProjectsProjectIdRoute
+    }
+    '/__main/projects/$projectId/scans/': {
+      id: '/__main/projects/$projectId/scans/'
+      path: '/'
+      fullPath: '/projects/$projectId/scans/'
+      preLoaderRoute: typeof _mainProjectsProjectIdScansIndexRouteImport
+      parentRoute: typeof _mainProjectsProjectIdScansRoute
+    }
+    '/__main/projects/$projectId/scans/$scanId': {
+      id: '/__main/projects/$projectId/scans/$scanId'
+      path: '/$scanId'
+      fullPath: '/projects/$projectId/scans/$scanId'
+      preLoaderRoute: typeof _mainProjectsProjectIdScansScanIdRouteImport
+      parentRoute: typeof _mainProjectsProjectIdScansRoute
     }
   }
 }
@@ -406,35 +464,79 @@ const _authRouteRouteWithChildren = _authRouteRoute._addFileChildren(
   _authRouteRouteChildren,
 )
 
+interface _mainProjectsProjectIdScansRouteChildren {
+  _mainProjectsProjectIdScansScanIdRoute: typeof _mainProjectsProjectIdScansScanIdRoute
+  _mainProjectsProjectIdScansIndexRoute: typeof _mainProjectsProjectIdScansIndexRoute
+}
+
+const _mainProjectsProjectIdScansRouteChildren: _mainProjectsProjectIdScansRouteChildren =
+  {
+    _mainProjectsProjectIdScansScanIdRoute:
+      _mainProjectsProjectIdScansScanIdRoute,
+    _mainProjectsProjectIdScansIndexRoute:
+      _mainProjectsProjectIdScansIndexRoute,
+  }
+
+const _mainProjectsProjectIdScansRouteWithChildren =
+  _mainProjectsProjectIdScansRoute._addFileChildren(
+    _mainProjectsProjectIdScansRouteChildren,
+  )
+
+interface _mainProjectsProjectIdRouteChildren {
+  _mainProjectsProjectIdDocumentationRoute: typeof _mainProjectsProjectIdDocumentationRoute
+  _mainProjectsProjectIdDocumentsRoute: typeof _mainProjectsProjectIdDocumentsRoute
+  _mainProjectsProjectIdPhotosRoute: typeof _mainProjectsProjectIdPhotosRoute
+  _mainProjectsProjectIdScansRoute: typeof _mainProjectsProjectIdScansRouteWithChildren
+  _mainProjectsProjectIdIndexRoute: typeof _mainProjectsProjectIdIndexRoute
+}
+
+const _mainProjectsProjectIdRouteChildren: _mainProjectsProjectIdRouteChildren =
+  {
+    _mainProjectsProjectIdDocumentationRoute:
+      _mainProjectsProjectIdDocumentationRoute,
+    _mainProjectsProjectIdDocumentsRoute: _mainProjectsProjectIdDocumentsRoute,
+    _mainProjectsProjectIdPhotosRoute: _mainProjectsProjectIdPhotosRoute,
+    _mainProjectsProjectIdScansRoute:
+      _mainProjectsProjectIdScansRouteWithChildren,
+    _mainProjectsProjectIdIndexRoute: _mainProjectsProjectIdIndexRoute,
+  }
+
+const _mainProjectsProjectIdRouteWithChildren =
+  _mainProjectsProjectIdRoute._addFileChildren(
+    _mainProjectsProjectIdRouteChildren,
+  )
+
+interface _mainProjectsRouteChildren {
+  _mainProjectsProjectIdRoute: typeof _mainProjectsProjectIdRouteWithChildren
+  _mainProjectsIndexRoute: typeof _mainProjectsIndexRoute
+}
+
+const _mainProjectsRouteChildren: _mainProjectsRouteChildren = {
+  _mainProjectsProjectIdRoute: _mainProjectsProjectIdRouteWithChildren,
+  _mainProjectsIndexRoute: _mainProjectsIndexRoute,
+}
+
+const _mainProjectsRouteWithChildren = _mainProjectsRoute._addFileChildren(
+  _mainProjectsRouteChildren,
+)
+
 interface _mainRouteRouteChildren {
-  _mainCategoriesRoute: typeof _mainCategoriesRoute
-  _mainDynamicPricingRoute: typeof _mainDynamicPricingRoute
-  _mainInventoryRoute: typeof _mainInventoryRoute
+  _mainChangePasswordRoute: typeof _mainChangePasswordRoute
+  _mainCompanyInformationRoute: typeof _mainCompanyInformationRoute
   _mainNotificationsRoute: typeof _mainNotificationsRoute
-  _mainOrdersRoute: typeof _mainOrdersRoute
-  _mainPaymentsRoute: typeof _mainPaymentsRoute
-  _mainProductsRoute: typeof _mainProductsRoute
-  _mainProviderManagementRoute: typeof _mainProviderManagementRoute
-  _mainReportsRoute: typeof _mainReportsRoute
-  _mainSettingsRoute: typeof _mainSettingsRoute
-  _mainSubscriptionsRoute: typeof _mainSubscriptionsRoute
-  _mainUserManagementRoute: typeof _mainUserManagementRoute
+  _mainProfileRoute: typeof _mainProfileRoute
+  _mainProjectsRoute: typeof _mainProjectsRouteWithChildren
+  _mainSupportRoute: typeof _mainSupportRoute
   _mainIndexRoute: typeof _mainIndexRoute
 }
 
 const _mainRouteRouteChildren: _mainRouteRouteChildren = {
-  _mainCategoriesRoute: _mainCategoriesRoute,
-  _mainDynamicPricingRoute: _mainDynamicPricingRoute,
-  _mainInventoryRoute: _mainInventoryRoute,
+  _mainChangePasswordRoute: _mainChangePasswordRoute,
+  _mainCompanyInformationRoute: _mainCompanyInformationRoute,
   _mainNotificationsRoute: _mainNotificationsRoute,
-  _mainOrdersRoute: _mainOrdersRoute,
-  _mainPaymentsRoute: _mainPaymentsRoute,
-  _mainProductsRoute: _mainProductsRoute,
-  _mainProviderManagementRoute: _mainProviderManagementRoute,
-  _mainReportsRoute: _mainReportsRoute,
-  _mainSettingsRoute: _mainSettingsRoute,
-  _mainSubscriptionsRoute: _mainSubscriptionsRoute,
-  _mainUserManagementRoute: _mainUserManagementRoute,
+  _mainProfileRoute: _mainProfileRoute,
+  _mainProjectsRoute: _mainProjectsRouteWithChildren,
+  _mainSupportRoute: _mainSupportRoute,
   _mainIndexRoute: _mainIndexRoute,
 }
 

@@ -1,8 +1,6 @@
-export type NotificationCampaign = {
+export type NotificationItem = {
     id: string
     title: string
-    audience: string
-    date: string
-    delivered: string
-    opened: string
+    description: string
+    timeLabel: string
 }

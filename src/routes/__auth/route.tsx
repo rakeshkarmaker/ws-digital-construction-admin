@@ -12,7 +12,11 @@ function RouteComponent() {
             </div>
             <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 lg:p-12">
                 <div className="w-full max-w-105 flex flex-col items-center">
-                    <img src="/logo.avif" alt="AZ Sports" className="mb-10 h-24 w-full max-w-56 object-contain" />
+                    <img
+                        src="/company/ws-digital-construction.png"
+                        alt="WS Digital Construction"
+                        className="mb-10 h-24 w-full max-w-56 object-contain"
+                    />
                     <Outlet />
                 </div>
             </div>

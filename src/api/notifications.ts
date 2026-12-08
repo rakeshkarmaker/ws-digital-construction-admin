@@ -1,12 +1,45 @@
-import type { NotificationCampaign } from '@/types/notification'
+import type { NotificationItem } from '@/types/notification'
 
-const mockNotifications: NotificationCampaign[] = [
-    { id: '1', title: 'Your order has shipped', audience: 'Recent Customers', date: '2026-08-04', delivered: '2,840', opened: '2,316' },
-    { id: '2', title: 'Weekend sportswear sale', audience: 'All Customers', date: '2026-08-03', delivered: '8,456', opened: '5,962' },
-    { id: '3', title: 'Back-in-stock alert', audience: 'Waitlist Customers', date: '2026-08-02', delivered: '1,248', opened: '986' },
-    { id: '4', title: 'New training collection', audience: 'Active Customers', date: '2026-08-01', delivered: '6,320', opened: '4,108' },
-    { id: '5', title: 'Welcome to AZ Sports', audience: 'New Customers', date: '2026-07-31', delivered: '542', opened: '438' },
-    { id: '6', title: 'Complete your checkout', audience: 'Abandoned Carts', date: '2026-07-30', delivered: '784', opened: '503' },
+const mockNotifications: NotificationItem[] = [
+    {
+        id: 'document-riverside-photos',
+        title: 'New Document Added',
+        description: 'Project Photos.zip is now available for Riverside Tower, an archive of all November 2026 progress photos.',
+        timeLabel: '3 days ago',
+    },
+    {
+        id: 'photos-riverside',
+        title: 'New Photos Added',
+        description:
+            '3 new progress photos were added for Riverside Tower, including curtain wall glazing and facade panel installation images.',
+        timeLabel: '3 days ago',
+    },
+    {
+        id: 'scan-processing-riverside',
+        title: 'Scan Processing',
+        description:
+            'Level 03-Interior Scan for Riverside Tower was uploaded on November 28 and is currently being processed. You will be notified when it becomes available.',
+        timeLabel: '3 days ago',
+    },
+    {
+        id: 'scan-exterior-riverside',
+        title: 'New Scan Uploaded',
+        description: 'Exterior Scan for Riverside Tower covering the south and east facades has been published and is ready to view.',
+        timeLabel: '3 days ago',
+    },
+    {
+        id: 'scan-office-complex',
+        title: 'New Scan Uploaded',
+        description:
+            'Lobby & Atrium Scan for Office Complex (Building A) is available, documenting finish quality ahead of the client walkthrough.',
+        timeLabel: '3 days ago',
+    },
+    {
+        id: 'document-riverside-photos-follow-up',
+        title: 'New Document Added',
+        description: 'Project Photos.zip is now available for Riverside Tower, an archive of all November 2026 progress photos.',
+        timeLabel: '3 days ago',
+    },
 ]
 
 export const notificationApi = {
@@ -20,6 +53,6 @@ export const notificationApi = {
 }
 
 // Synchronous exports for direct access (used by routes)
-export function getNotifications(): NotificationCampaign[] {
+export function getNotifications(): NotificationItem[] {
     return mockNotifications
 }

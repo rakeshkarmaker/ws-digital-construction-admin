@@ -1,2 +1,5 @@
 export { DashboardUI } from './dashboard-ui'
 export type { DashboardUIProps } from './dashboard-ui'
+export { ProjectJourneyTimeline } from './project-journey-timeline'
+export { ProjectDocumentationUI } from './project-documentation-ui'
+export type { ProjectDocumentationUIProps } from './project-documentation-ui'

@@ -1,6 +1,6 @@
 import type { AdminUser, AuthSession } from '@/types/user'
 
-const STORAGE_KEY = 'az-sports-admin-session'
+const STORAGE_KEY = 'ws-digital-admin-session'
 
 /** Default admin user for mock authentication */
 export const MOCK_ADMIN: AdminUser = {
@@ -10,16 +10,12 @@ export const MOCK_ADMIN: AdminUser = {
     role: 'ADMIN',
     permissions: {
         dashboard: ['read'],
-        'user-management': ['read', 'create', 'update', 'delete'],
-        payments: ['read', 'create', 'update', 'delete'],
         notifications: ['read', 'create', 'update', 'delete'],
-        products: ['read', 'create', 'update', 'delete'],
-        categories: ['read', 'create', 'update', 'delete'],
-        orders: ['read', 'create', 'update', 'delete'],
-        inventory: ['read', 'create', 'update', 'delete'],
-        'dynamic-pricing': ['read', 'create', 'update', 'delete'],
-        reports: ['read'],
-        settings: ['read', 'update'],
+        projects: ['read'],
+        'company-information': ['read'],
+        profile: ['read', 'update'],
+        'change-password': ['read', 'update'],
+        support: ['read'],
     },
     image: '/placeholder.jpg',
     phone: '+44 7700 900100',
@@ -28,21 +24,17 @@ export const MOCK_ADMIN: AdminUser = {
 /** Mock manager user with limited permissions */
 const managerUser: AdminUser = {
     id: '2',
-    name: 'AZ Sports Manager',
-    email: 'manager@azsports.com',
+    name: 'Project Manager',
+    email: 'manager@wsconstruction.com',
     role: 'MANAGER',
     permissions: {
         dashboard: ['read'],
-        'user-management': ['read'],
-        payments: ['read'],
         notifications: ['read', 'create'],
-        products: ['read', 'create', 'update'],
-        categories: ['read', 'create', 'update'],
-        orders: ['read', 'update'],
-        inventory: ['read', 'update'],
-        'dynamic-pricing': ['read', 'create', 'update'],
-        reports: ['read'],
-        settings: ['read'],
+        projects: ['read'],
+        'company-information': ['read'],
+        profile: ['read', 'update'],
+        'change-password': ['read', 'update'],
+        support: ['read'],
     },
     image: '',
     phone: '',
@@ -52,7 +44,7 @@ const managerUser: AdminUser = {
 const mockUsers: Record<string, { password: string; user: AdminUser }> = {
     'debra@gmail.com': { password: 'admin123', user: MOCK_ADMIN },
     'admin@example.com': { password: 'admin123', user: MOCK_ADMIN },
-    'manager@azsports.com': { password: 'manager123', user: managerUser },
+    'manager@wsconstruction.com': { password: 'manager123', user: managerUser },
 }
 
 /**
@@ -150,6 +142,32 @@ export const authApi = {
      */
     verifyEmail: async (_code: string, _email: string): Promise<{ success: boolean }> => {
         await new Promise((r) => setTimeout(r, 500))
+        return { success: true }
+    },
+
+    updateProfile: async (profile: Pick<AdminUser, 'name' | 'email' | 'image'>): Promise<AdminUser> => {
+        const session = authApi.getSessionSync() ?? {
+            user: MOCK_ADMIN,
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        }
+        const updatedUser = { ...session.user, ...profile }
+        const matchingAccounts = Object.values(mockUsers).filter((account) => account.user.id === updatedUser.id)
+        matchingAccounts.forEach((account) => {
+            account.user = updatedUser
+        })
+        if (matchingAccounts[0]) mockUsers[updatedUser.email] = matchingAccounts[0]
+        if (updatedUser.id === MOCK_ADMIN.id) Object.assign(MOCK_ADMIN, updatedUser)
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...session, user: updatedUser }))
+        return updatedUser
+    },
+
+    changePassword: async (password: string): Promise<{ success: boolean }> => {
+        await new Promise((r) => setTimeout(r, 350))
+        const session = authApi.getSessionSync()
+        const accounts = session ? Object.values(mockUsers).filter((record) => record.user.id === session.user.id) : []
+        accounts.forEach((account) => {
+            account.password = password
+        })
         return { success: true }
     },
 }
