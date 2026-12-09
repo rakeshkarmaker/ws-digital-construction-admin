@@ -1,4 +1,4 @@
-import { LayoutDashboard, FolderKanban, Bell, Headset, Building2, UserRound, LockKeyhole, ShieldCheck, Users } from 'lucide-react'
+import { LayoutDashboard, FolderKanban, Bell, Headset, Building2, UserRound, LockKeyhole, ShieldCheck, Users, MessageSquareText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ModuleKey } from './module'
 
@@ -10,6 +10,7 @@ export const MODULE_ICONS: Record<ModuleKey, LucideIcon> = {
     dashboard: LayoutDashboard,
     projects: FolderKanban,
     companies: Building2,
+    consultations: MessageSquareText,
     permissions: ShieldCheck,
     'user-management': Users,
     profile: UserRound,

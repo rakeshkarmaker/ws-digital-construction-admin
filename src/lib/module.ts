@@ -38,6 +38,12 @@ export const MODULES = {
         description: 'Manage construction companies and their contacts.',
         permissions: COMMON_PERMISSIONS,
     },
+    consultations: {
+        title: 'Consultation Requests',
+        path: '/consultations',
+        description: 'Review incoming consultation requests.',
+        permissions: ['read'] as const,
+    },
     projects: {
         title: 'All Projects',
         path: '/projects',

@@ -19,6 +19,7 @@ import { Route as _mainIndexRouteImport } from './routes/__main/index'
 import { Route as _mainChangePasswordRouteImport } from './routes/__main/change-password'
 import { Route as _mainCompaniesRouteImport } from './routes/__main/companies'
 import { Route as _mainCompanyInformationRouteImport } from './routes/__main/company-information'
+import { Route as _mainConsultationsRouteImport } from './routes/__main/consultations'
 import { Route as _mainNotificationsRouteImport } from './routes/__main/notifications'
 import { Route as _mainPermissionsRouteImport } from './routes/__main/permissions'
 import { Route as _mainProfileRouteImport } from './routes/__main/profile'
@@ -81,6 +82,11 @@ const _mainCompaniesRoute = _mainCompaniesRouteImport.update({
 const _mainCompanyInformationRoute = _mainCompanyInformationRouteImport.update({
   id: '/company-information',
   path: '/company-information',
+  getParentRoute: () => _mainRouteRoute,
+} as any)
+const _mainConsultationsRoute = _mainConsultationsRouteImport.update({
+  id: '/consultations',
+  path: '/consultations',
   getParentRoute: () => _mainRouteRoute,
 } as any)
 const _mainNotificationsRoute = _mainNotificationsRouteImport.update({
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/change-password': typeof _mainChangePasswordRoute
   '/companies': typeof _mainCompaniesRoute
   '/company-information': typeof _mainCompanyInformationRoute
+  '/consultations': typeof _mainConsultationsRoute
   '/notifications': typeof _mainNotificationsRoute
   '/permissions': typeof _mainPermissionsRoute
   '/profile': typeof _mainProfileRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/change-password': typeof _mainChangePasswordRoute
   '/companies': typeof _mainCompaniesRoute
   '/company-information': typeof _mainCompanyInformationRoute
+  '/consultations': typeof _mainConsultationsRoute
   '/notifications': typeof _mainNotificationsRoute
   '/permissions': typeof _mainPermissionsRoute
   '/profile': typeof _mainProfileRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/__main/change-password': typeof _mainChangePasswordRoute
   '/__main/companies': typeof _mainCompaniesRoute
   '/__main/company-information': typeof _mainCompanyInformationRoute
+  '/__main/consultations': typeof _mainConsultationsRoute
   '/__main/notifications': typeof _mainNotificationsRoute
   '/__main/permissions': typeof _mainPermissionsRoute
   '/__main/profile': typeof _mainProfileRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/companies'
     | '/company-information'
+    | '/consultations'
     | '/notifications'
     | '/permissions'
     | '/profile'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/companies'
     | '/company-information'
+    | '/consultations'
     | '/notifications'
     | '/permissions'
     | '/profile'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/__main/change-password'
     | '/__main/companies'
     | '/__main/company-information'
+    | '/__main/consultations'
     | '/__main/notifications'
     | '/__main/permissions'
     | '/__main/profile'
@@ -393,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/company-information'
       fullPath: '/company-information'
       preLoaderRoute: typeof _mainCompanyInformationRouteImport
+      parentRoute: typeof _mainRouteRoute
+    }
+    '/__main/consultations': {
+      id: '/__main/consultations'
+      path: '/consultations'
+      fullPath: '/consultations'
+      preLoaderRoute: typeof _mainConsultationsRouteImport
       parentRoute: typeof _mainRouteRoute
     }
     '/__main/notifications': {
@@ -581,6 +600,7 @@ interface _mainRouteRouteChildren {
   _mainChangePasswordRoute: typeof _mainChangePasswordRoute
   _mainCompaniesRoute: typeof _mainCompaniesRoute
   _mainCompanyInformationRoute: typeof _mainCompanyInformationRoute
+  _mainConsultationsRoute: typeof _mainConsultationsRoute
   _mainNotificationsRoute: typeof _mainNotificationsRoute
   _mainPermissionsRoute: typeof _mainPermissionsRoute
   _mainProfileRoute: typeof _mainProfileRoute
@@ -594,6 +614,7 @@ const _mainRouteRouteChildren: _mainRouteRouteChildren = {
   _mainChangePasswordRoute: _mainChangePasswordRoute,
   _mainCompaniesRoute: _mainCompaniesRoute,
   _mainCompanyInformationRoute: _mainCompanyInformationRoute,
+  _mainConsultationsRoute: _mainConsultationsRoute,
   _mainNotificationsRoute: _mainNotificationsRoute,
   _mainPermissionsRoute: _mainPermissionsRoute,
   _mainProfileRoute: _mainProfileRoute,
