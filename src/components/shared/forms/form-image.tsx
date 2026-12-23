@@ -2,108 +2,135 @@ import { useFieldContext } from './form-context'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from './'
 import { Spinner } from '@/components/shared/feedback'
-import { baseURL, deleteImage, uploadImage } from '@/api'
+import { deleteImage, resolveImage, uploadImage } from '@/api'
 import { Upload, X } from 'lucide-react'
-import { useRef, useTransition } from 'react'
+import { useId, useRef, useTransition } from 'react'
 import { toast } from 'sonner'
 
-type FormImageProps = {
+type ImagePickerProps = {
+    id?: string
+    name?: string
     label: string
-    folder?: string
+    preview?: string | null
     disabled?: boolean
+    busy?: boolean
     accept?: string
+    invalid?: boolean
+    onBlur?: () => void
+    onSelect: (file: File) => void
+    onRemove: () => void
 }
 
-export function FormImage({ label, folder, disabled, accept = 'image/png,image/jpeg,image/jpg,image/webp' }: FormImageProps) {
-    const field = useFieldContext<string | null>()
+export function ImagePicker({
+    id,
+    name,
+    label,
+    preview,
+    disabled,
+    busy,
+    accept = 'image/jpeg,image/png,image/webp',
+    invalid,
+    onBlur,
+    onSelect,
+    onRemove,
+}: ImagePickerProps) {
+    const fallbackId = useId()
+    const inputId = id ?? fallbackId
     const inputRef = useRef<HTMLInputElement>(null)
-    const [isUploading, startUpload] = useTransition()
-    const [isDeleting, startDelete] = useTransition()
-
-    const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        e.target.value = ''
-        if (!file) return
-
-        startUpload(async () => {
-            try {
-                const url = await uploadImage(file, folder)
-                field.handleChange(url)
-            } catch (err) {
-                toast.error(err instanceof Error ? err.message : 'Upload failed')
-            }
-        })
-    }
-
-    const handleDelete = () => {
-        const currentUrl = field.state.value
-        if (!currentUrl) return
-
-        startDelete(async () => {
-            try {
-                await deleteImage(currentUrl)
-                field.handleChange('')
-            } catch (err) {
-                toast.error(err instanceof Error ? err.message : 'Delete failed')
-            }
-        })
-    }
-
-    const previewUrl = field.state.value ? `${baseURL}${field.state.value}` : null
 
     return (
-        <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-
+        <Field data-invalid={invalid}>
+            <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
             <input
                 ref={inputRef}
-                id={field.name}
-                name={field.name}
+                id={inputId}
+                name={name}
                 type="file"
                 accept={accept}
-                onBlur={field.handleBlur}
-                onChange={handleFileChange}
-                aria-invalid={isInvalid}
+                onBlur={onBlur}
+                onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file) onSelect(file)
+                }}
+                aria-invalid={invalid}
                 className="sr-only"
-                disabled={disabled || isUploading}
+                tabIndex={-1}
+                disabled={disabled || busy}
             />
 
-            {!previewUrl ? (
+            {preview ? (
+                <div className="relative h-40 overflow-hidden rounded-md border-2 border-dashed border-primary">
+                    <img src={preview} alt={label + ' preview'} className="mx-auto h-full w-auto object-contain" />
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon-sm"
+                        onClick={onRemove}
+                        className="absolute right-2 top-2"
+                        aria-label={'Remove ' + label.toLowerCase()}
+                        disabled={disabled || busy}
+                    >
+                        {busy ? <Spinner /> : <X aria-hidden="true" />}
+                    </Button>
+                </div>
+            ) : (
                 <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="flex w-full h-40 flex-col items-center justify-center rounded-md border-2 border-dashed border-primary bg-primary/10 p-6 text-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-                    disabled={disabled || isUploading}
+                    className="flex h-40 w-full cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-primary bg-primary/10 p-6 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={disabled || busy}
                 >
-                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                        {isUploading ? <Spinner /> : <Upload className="text-primary" />}
-                    </div>
-
-                    <p className="text-sm font-medium">Upload PNG,JPG</p>
+                    <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-primary/10">
+                        {busy ? <Spinner /> : <Upload className="text-primary" aria-hidden="true" />}
+                    </span>
+                    <span className="text-sm font-medium">{busy ? 'Uploading…' : 'Choose an image'}</span>
                 </button>
-            ) : (
-                <div className="relative h-40 rounded-md border-2 border-dashed border-primary">
-                    <img
-                        src={previewUrl}
-                        alt={field.state.value || undefined}
-                        crossOrigin="anonymous"
-                        className="h-full w-auto mx-auto object-cover"
-                    />
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={handleDelete}
-                        className="absolute top-2 right-2"
-                        disabled={disabled || isDeleting}
-                    >
-                        {isDeleting ? <Spinner /> : <X />}
-                    </Button>
-                </div>
             )}
-
-            {isInvalid && <FieldError errors={field.state.meta.errors} />}
         </Field>
+    )
+}
+
+export function FormImage({ label, folder, disabled, accept }: { label: string; folder?: string; disabled?: boolean; accept?: string }) {
+    const field = useFieldContext<string | null>()
+    const [busy, startAction] = useTransition()
+    const value = field.state.value
+    const invalid = field.state.meta.isTouched && !field.state.meta.isValid
+
+    return (
+        <>
+            <ImagePicker
+                id={field.name}
+                name={field.name}
+                label={label}
+                preview={value ? resolveImage(value) : null}
+                disabled={disabled}
+                busy={busy}
+                invalid={invalid}
+                accept={accept}
+                onBlur={field.handleBlur}
+                onSelect={(file) => {
+                    startAction(async () => {
+                        try {
+                            field.handleChange(await uploadImage(file, folder))
+                        } catch (error) {
+                            toast.error(error instanceof Error ? error.message : 'Upload failed')
+                        }
+                    })
+                }}
+                onRemove={() => {
+                    if (!value) return
+                    startAction(async () => {
+                        try {
+                            await deleteImage(value)
+                            field.handleChange('')
+                        } catch (error) {
+                            toast.error(error instanceof Error ? error.message : 'Delete failed')
+                        }
+                    })
+                }}
+            />
+            {invalid && <FieldError errors={field.state.meta.errors} />}
+        </>
     )
 }
