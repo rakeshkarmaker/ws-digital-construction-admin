@@ -1,5 +1,5 @@
 import type { ModuleKey, PermissionKey } from './module'
-import { getModuleByPath } from './module'
+import { getModuleByPath, MODULE_KEYS, MODULES } from './module'
 import type { AdminUser } from '@/types/user'
 
 /** 'stat-cards' -> 'Stat Cards'. Used for permission checkbox labels. */
@@ -12,6 +12,8 @@ export const formatPermission = (key: string): string =>
 /** Resolves the ModuleKey associated with a given path, handling segments. */
 export const getModuleKeyFromPath = (path: string): ModuleKey | undefined => {
     const cleanPath = path.split('?')[0].replace(/\/$/, '') || '/'
+
+    if (cleanPath === '/company-information') return 'companies'
 
     // Segment-based matching for standard modules
     const segments = cleanPath.split('/').filter(Boolean)
@@ -32,14 +34,10 @@ export const getModuleKeyFromPath = (path: string): ModuleKey | undefined => {
 }
 
 /** Check if the user has a specific permission for a module */
-export const hasModulePermission = (
-    user: AdminUser | null | undefined,
-    moduleKey: ModuleKey,
-    permission: PermissionKey,
-): boolean => {
+export const hasModulePermission = (user: AdminUser | null | undefined, moduleKey: ModuleKey, permission: PermissionKey): boolean => {
     if (!user) return false
     // ADMIN role has all permissions
-    if (user.role === 'ADMIN') return true
+    if (user.isAdmin) return true
     // Check module-specific permissions
     const userPermissions = user.permissions[moduleKey]
     if (!userPermissions) return false
@@ -50,18 +48,14 @@ export const hasModulePermission = (
 export const hasRoutePermission = (user: AdminUser | null | undefined, path: string): boolean => {
     if (!user) return false
     // ADMIN can access everything
-    if (user.role === 'ADMIN') return true
+    if (user.isAdmin) return true
     const moduleKey = getModuleKeyFromPath(path)
-    if (!moduleKey) return true // Unknown routes are allowed (fallback)
+    if (!moduleKey) return false
     // User needs at least 'read' permission to access a module
     return hasModulePermission(user, moduleKey, 'read')
 }
 
-/** Enforces route permission constraints, returning the path to redirect to if unauthorized. */
-export const checkRoutePermission = (
-    user: AdminUser | null | undefined,
-    path: string,
-): string | null => {
-    if (hasRoutePermission(user, path)) return null
-    return '/' // Redirect to dashboard if unauthorized
+export function getWorkspaceHome(user: AdminUser) {
+    const key = MODULE_KEYS.find((moduleKey) => hasModulePermission(user, moduleKey, 'read'))
+    return key ? MODULES[key].path : '/'
 }

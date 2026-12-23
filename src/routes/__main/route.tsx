@@ -1,26 +1,34 @@
 import { AppSidebar, SiteHeader } from '@/components/layout'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
+import { createFileRoute, Outlet, redirect, useRouterState } from '@tanstack/react-router'
 import { motion, AnimatePresence } from 'motion/react'
 import { motionTokens } from '@/lib/motionTokens'
-import { MOCK_ADMIN } from '@/api/auth'
+import { authApi } from '@/api/auth'
+import { getWorkspaceHome, hasRoutePermission } from '@/lib/permission'
 
 export const Route = createFileRoute('/__main')({
-    beforeLoad: () => ({ user: MOCK_ADMIN }),
+    beforeLoad: async ({ location }) => {
+        const session = await authApi.getSession(true)
+        if (!session) throw redirect({ to: '/signin', replace: true })
+        const home = getWorkspaceHome(session.user)
+        if (!hasRoutePermission(session.user, location.pathname) && home !== location.pathname) {
+            throw redirect({ to: home, replace: true })
+        }
+        return { user: session.user }
+    },
     component: RouteComponent,
 })
 
 function RouteComponent() {
-    const context = Route.useRouteContext()
-    const user = context?.user ?? MOCK_ADMIN
+    const { user } = Route.useRouteContext()
     const pathname = useRouterState({ select: (s) => s.location.pathname })
 
     return (
         <div className="[--header-height:calc(--spacing(14))] flex min-h-screen flex-col bg-background">
             <SidebarProvider className="flex flex-col min-h-screen">
                 <TooltipProvider>
-                    <SiteHeader />
+                    <SiteHeader user={user} />
                     <div className="flex flex-1 min-h-0">
                         <AppSidebar user={user} />
                         <SidebarInset className="min-w-0 flex-1 overflow-x-hidden">
@@ -33,7 +41,11 @@ function RouteComponent() {
                                     exit={{ opacity: 0, scale: 0.99 }}
                                     transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
                                 >
-                                    <Outlet />
+                                    {hasRoutePermission(user, pathname) ? (
+                                        <Outlet />
+                                    ) : (
+                                        <p role="status">Your workspace role has no accessible modules.</p>
+                                    )}
                                 </motion.div>
                             </AnimatePresence>
                         </SidebarInset>

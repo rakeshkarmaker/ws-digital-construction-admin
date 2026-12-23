@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { hasModulePermission } from '@/lib/permission'
+import type { AdminUser } from '@/types/user'
 import { SearchForm } from '@/components/layout/search-form'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
@@ -11,7 +13,7 @@ import { MODULE_ICONS } from '@/lib/module-icons'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ArrowLeft, Bell, Info, PanelLeftIcon, Sparkles } from 'lucide-react'
 
-export function SiteHeader() {
+export function SiteHeader({ user }: { user: AdminUser }) {
     const { toggleSidebar } = useSidebar()
     const pathname = useRouterState({ select: (s) => s.location.pathname })
     const pathSegments = pathname.split('/').filter(Boolean)
@@ -145,18 +147,20 @@ export function SiteHeader() {
 
                 <div className="flex items-center gap-2 sm:gap-2.5">
                     <SearchForm className="w-36 sm:w-56 md:w-64" />
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="relative size-8 text-muted-foreground hover:text-foreground cursor-pointer"
-                        asChild
-                        aria-label="View notifications"
-                    >
-                        <Link to="/notifications" preload="intent">
-                            <Bell className="size-4" />
-                            <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
-                        </Link>
-                    </Button>
+                    {hasModulePermission(user, 'notifications', 'read') && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="relative size-8 text-muted-foreground hover:text-foreground cursor-pointer"
+                            asChild
+                            aria-label="View notifications"
+                        >
+                            <Link to="/notifications" preload="intent">
+                                <Bell className="size-4" />
+                                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+                            </Link>
+                        </Button>
+                    )}
                     <ModeToggle />
                 </div>
             </div>

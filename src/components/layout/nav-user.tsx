@@ -23,15 +23,24 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/c
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Bell, ChevronsUpDownIcon, LogOutIcon, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSignOut } from '@/hooks/use-auth'
+import { hasModulePermission } from '@/lib/permission'
 import type { AdminUser } from '@/types/user'
 
 export function NavUser({ user }: { user?: AdminUser }) {
     const navigate = useNavigate()
     const { isMobile } = useSidebar()
 
-    const signOut = () => {
-        toast.success('Signed out successfully (mock)')
-        navigate({ to: '/' })
+    const signOut = useSignOut()
+
+    const handleSignOut = () => {
+        signOut.mutate(undefined, {
+            onSuccess: () => {
+                toast.success('Signed out successfully')
+                void navigate({ to: '/signin', replace: true })
+            },
+            onError: (error) => toast.error(error.message),
+        })
     }
 
     const displayName = user?.name || 'Admin User'
@@ -105,14 +114,16 @@ export function NavUser({ user }: { user?: AdminUser }) {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                            <DropdownMenuItem asChild className="cursor-pointer">
-                                <Link to="/notifications">
-                                    <Bell className="size-4" />
-                                    <span>Activity Alerts</span>
-                                </Link>
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
+                        {hasModulePermission(user, 'notifications', 'read') && (
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem asChild className="cursor-pointer">
+                                    <Link to="/notifications">
+                                        <Bell className="size-4" />
+                                        <span>Activity Alerts</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             onClick={() => toast.success('Pro Administrator features are active.')}
@@ -141,7 +152,9 @@ export function NavUser({ user }: { user?: AdminUser }) {
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => signOut()}>Sign out</AlertDialogAction>
+                                    <AlertDialogAction onClick={handleSignOut} disabled={signOut.isPending}>
+                                        Sign out
+                                    </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>
