@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 
 export type ProjectDocumentationUIProps = {
-    projectName?: string
     content: string
     isLoading: boolean
     isSaving: boolean
@@ -16,7 +15,7 @@ export type ProjectDocumentationUIProps = {
     onDelete?: () => void
 }
 
-export function ProjectDocumentationUI({ projectName, content, isLoading, isSaving, onSave, onDelete }: ProjectDocumentationUIProps) {
+export function ProjectDocumentationUI({ content, isLoading, isSaving, onSave, onDelete }: ProjectDocumentationUIProps) {
     const [draft, setDraft] = useState<string>()
     const edited = draft ?? content
 
@@ -24,7 +23,6 @@ export function ProjectDocumentationUI({ projectName, content, isLoading, isSavi
         <StaggerContainer className="flex w-full max-w-full flex-col gap-6">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Project Documentation</h1>
-                {projectName && <p className="mt-2 text-muted-foreground">{projectName}</p>}
                 {onDelete && (
                     <TrashConfirm name="project documentation" title="Delete documentation" onConfirm={onDelete}>
                         <Button variant="destructive" className="mt-3" disabled={isSaving}>

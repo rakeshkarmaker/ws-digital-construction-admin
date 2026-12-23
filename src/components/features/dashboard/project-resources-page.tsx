@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Download, ExternalLink, Plus } from 'lucide-react'
 import { toast } from 'sonner'
-import { projectOptions } from '@/api/projects'
 import { projectResourceApi, projectResourceOptions } from '@/api/project-resources'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -193,7 +191,6 @@ export function ProjectResourcesPage({
     selectedId?: string
 }) {
     const section = sections[kind]
-    const project = useQuery(projectOptions(projectId))
     const options = projectResourceOptions(projectId, kind)
     const query = useQuery(options)
     const [search, setSearch] = useState('')
@@ -216,18 +213,7 @@ export function ProjectResourcesPage({
     return (
         <section className="grid gap-5">
             <header className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">{section.title}</h1>
-                    {project.data && (
-                        <Link
-                            className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"
-                            to="/projects/$projectId"
-                            params={{ projectId }}
-                        >
-                            {project.data.name}
-                        </Link>
-                    )}
-                </div>
+                <h1 className="text-3xl font-bold tracking-tight">{section.title}</h1>
                 {hasModulePermission(user, 'projects', 'create') && !selectedId && (
                     <Button onClick={() => actions.setPanel({ kind: 'add' })}>
                         <Plus aria-hidden="true" /> Add {section.singular.toLowerCase()}

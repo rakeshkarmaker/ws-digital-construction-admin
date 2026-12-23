@@ -38,7 +38,6 @@ function ProjectDocumentationRoute() {
     return (
         <ProjectDocumentationUI
             key={projectId + ':' + (query.data?.updatedAt ?? '')}
-            projectName={query.data?.name}
             content={query.data?.documentation ?? ''}
             isLoading={query.isPending}
             isSaving={save.isPending || remove.isPending}

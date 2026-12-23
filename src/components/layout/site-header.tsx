@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query'
+import { projectOptions } from '@/api/projects'
 import { useEffect } from 'react'
 import { hasModulePermission } from '@/lib/permission'
 import type { AdminUser } from '@/types/user'
@@ -32,8 +34,8 @@ export function SiteHeader({ user }: { user: AdminUser }) {
 
     return (
         <header className="sticky top-0 z-50 flex w-full items-center border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="flex h-(--header-height) w-full items-center justify-between gap-3 px-4 sm:px-6">
-                <div className="flex items-center gap-2 sm:gap-3">
+            <div className={`flex h-(--header-height) w-full items-center justify-between gap-3 px-4 sm:px-6 ${isProjectSubroute ? 'mb-9 xl:mb-0' : ''}`}>
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <Button
                         className="h-8 w-8 text-foreground hover:bg-accent"
                         variant="ghost"
@@ -44,8 +46,8 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                         <PanelLeftIcon className="size-4" />
                     </Button>
                     <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden sm:block" />
-                    <div className="flex items-center gap-3">
-                        <Link to="/" preload="intent" className="flex items-center gap-2 group">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <Link to="/" preload="intent" className="group flex shrink-0 items-center gap-2">
                             <div className="flex items-center justify-center size-8 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                                 <img src="/company/ws-digital-construction.png" alt="" className="size-7 object-contain" />
                             </div>
@@ -55,9 +57,11 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                         </Link>
                         <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden md:block" />
                         <ProjectBackLink pathname={pathname} />
-                        <Breadcrumb className="hidden sm:block">
-                            <BreadcrumbList className="text-xs">
-                                <BreadcrumbItem>
+                        <Breadcrumb
+                            className={isProjectSubroute ? 'absolute inset-x-4 bottom-2 min-w-0 xl:static' : 'hidden sm:block'}
+                        >
+                            <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs">
+                                <BreadcrumbItem className={isProjectSubroute ? 'hidden sm:inline-flex' : undefined}>
                                     {pathname === '/' ? (
                                         <HoverCard openDelay={150} closeDelay={150}>
                                             <HoverCardTrigger asChild>
@@ -91,17 +95,30 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                                 </BreadcrumbItem>
                                 {isProjectSubroute && (
                                     <>
-                                        <BreadcrumbSeparator />
+                                        <BreadcrumbSeparator className="hidden sm:flex" />
                                         <BreadcrumbItem>
                                             <BreadcrumbLink asChild>
                                                 <Link to="/projects" preload="intent">
-                                                    All Projects
+                                                    {MODULES.projects.title}
                                                 </Link>
                                             </BreadcrumbLink>
                                         </BreadcrumbItem>
+                                        <ProjectBreadcrumb projectId={pathSegments[1]} nested={pathSegments.length > 2} />
+                                        {pathSegments[2] === 'scans' && pathSegments.length > 3 && (
+                                            <>
+                                                <BreadcrumbSeparator />
+                                                <BreadcrumbItem>
+                                                    <BreadcrumbLink asChild>
+                                                        <Link to="/projects/$projectId/scans" params={{ projectId: pathSegments[1] }}>
+                                                            3D Scans
+                                                        </Link>
+                                                    </BreadcrumbLink>
+                                                </BreadcrumbItem>
+                                            </>
+                                        )}
                                     </>
                                 )}
-                                {moduleKey !== 'dashboard' && pathname !== '/' && (
+                                {moduleKey !== 'dashboard' && pathname !== '/' && (!isProjectSubroute || pathSegments.length > 2) && (
                                     <>
                                         <BreadcrumbSeparator />
                                         <BreadcrumbItem>
@@ -165,6 +182,30 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                 </div>
             </div>
         </header>
+    )
+}
+
+function ProjectBreadcrumb({ projectId, nested }: { projectId: string; nested: boolean }) {
+    const { data } = useQuery(projectOptions(projectId))
+    const name = data?.name ?? 'Project Details'
+
+    return (
+        <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="min-w-0">
+                {nested ? (
+                    <BreadcrumbLink asChild>
+                        <Link to="/projects/$projectId" params={{ projectId }} className="truncate" title={name}>
+                            {name}
+                        </Link>
+                    </BreadcrumbLink>
+                ) : (
+                    <BreadcrumbPage className="truncate font-semibold" title={name}>
+                        {name}
+                    </BreadcrumbPage>
+                )}
+            </BreadcrumbItem>
+        </>
     )
 }
 
