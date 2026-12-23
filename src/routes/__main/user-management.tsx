@@ -1,15 +1,19 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
-import { workspaceAccessApi } from '@/api/workspace-access'
+import { companiesOptions } from '@/api/companies'
+import { adminUsersApi, adminUsersKey, adminUsersOptions } from '@/api/admin-users'
 import { UserManagementUI } from '@/components/features/management/access-ui'
-import type { UserRow } from '@/components/features/management/access-ui'
 import { workspaceAccessKey, workspaceAccessOptions } from '@/hooks/use-workspace-access'
 import { useManagementRecords } from '@/hooks/use-management-records'
 import { applyFilters, applySearch } from '@/lib/apply-filters'
-import type { FilterOption, FilterState } from '@/components/shared/searching'
 import { hasRoutePermission } from '@/lib/permission'
+import { USER_STATUS_LABELS } from '@/types/user'
+import type { AdminUserInput, AdminUserRow, ManagedUser } from '@/types/user'
+import type { FilterOption, FilterState } from '@/components/shared/searching'
+
+import { ADMINISTRATOR_ROLE_ID } from '@/types/workspace-access'
 
 export const Route = createFileRoute('/__main/user-management')({
     beforeLoad: ({ context }) => {
@@ -22,36 +26,81 @@ export const Route = createFileRoute('/__main/user-management')({
 function UserManagementRoute() {
     const { search = '' } = Route.useSearch()
     const [filters, setFilters] = useState<FilterState[]>([])
-    const query = useQuery(workspaceAccessOptions)
-    const actions = useManagementRecords<UserRow>(
-        workspaceAccessKey,
+    const queryClient = useQueryClient()
+    const roles = useQuery(workspaceAccessOptions)
+    const availableRoles = (roles.data ?? []).filter(({ builtIn }) => !builtIn)
+    const roleOptions = availableRoles.map(({ id, name }) => ({ label: name, value: id }))
+    const roleNames = new Map((roles.data ?? []).map(({ id, name }) => [id, name]))
+    const users = useQuery(adminUsersOptions)
+    const companies = useQuery(companiesOptions)
+    const companyOptions = (companies.data ?? []).map(({ id, name }) => ({ label: name, value: id }))
+    const companyNames = new Map(companyOptions.map(({ label, value }) => [value, label]))
+    const companyLabel = (companyId: string | null) => (companyId ? (companyNames.get(companyId) ?? 'Company unavailable') : 'Unassigned')
+
+    const actions = useManagementRecords<AdminUserRow, AdminUserInput>(
+        adminUsersKey,
         'User',
-        ({ id, name, email, roleId, status }) => {
-            return workspaceAccessApi.saveUser({ id, name, email, roleId, status })
+        async (input) => {
+            await adminUsersApi.save(input)
+            void queryClient.invalidateQueries({ queryKey: workspaceAccessKey })
         },
-        workspaceAccessApi.deleteUser,
+        async (id) => {
+            await adminUsersApi.delete(id)
+            void queryClient.invalidateQueries({ queryKey: workspaceAccessKey })
+        },
     )
-    const roles = query.data?.roles ?? []
-    const roleNames = new Map(roles.map(({ id, name }) => [id, name]))
-    const rows = (query.data?.users ?? []).map((user) => ({ ...user, role: roleNames.get(user.roleId) ?? 'Unassigned' }))
+    const toRow = (user: ManagedUser): AdminUserRow => ({
+        ...user,
+        companyName: companyLabel(user.companyId),
+        roleName:
+            user.role === 'user'
+                ? 'Client user'
+                : user.workspaceRoleId
+                  ? (roleNames.get(user.workspaceRoleId) ?? 'Role unavailable')
+                  : 'Administrator',
+        statusLabel: USER_STATUS_LABELS[user.status],
+    })
+
     const filterOptions = [
         { id: 'name', label: 'Name' },
         { id: 'email', label: 'Email' },
-        { id: 'roleId', label: 'Role', type: 'select', options: roles.map((role) => ({ label: role.name, value: role.id })) },
-        { id: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'].map((value) => ({ label: value, value })) },
+        {
+            id: 'workspaceRoleId',
+            label: 'Role',
+            type: 'select',
+            options: [{ label: 'Administrator', value: ADMINISTRATOR_ROLE_ID }, { label: 'Client user', value: 'client' }, ...roleOptions],
+        },
+        { id: 'companyId', label: 'Company', type: 'select', options: [{ label: 'Unassigned', value: 'unassigned' }, ...companyOptions] },
+        {
+            id: 'status',
+            label: 'Status',
+            type: 'select',
+            options: Object.entries(USER_STATUS_LABELS)
+                .filter(([value]) => value !== 'DELETED')
+                .map(([value, label]) => ({ value, label })),
+        },
     ] satisfies FilterOption[]
-    const filteredRows = applyFilters(rows, filters, (user, field) => user[field as keyof UserRow])
+    const filtered = applyFilters((users.data ?? []).map(toRow), filters, (user, field) => {
+        if (field === 'companyId') return user.companyId ?? 'unassigned'
+        if (field === 'workspaceRoleId') return user.role === 'user' ? 'client' : (user.workspaceRoleId ?? ADMINISTRATOR_ROLE_ID)
+        return user[field as keyof AdminUserRow]
+    })
 
     return (
         <UserManagementUI
             actions={actions}
-            roles={roles}
-            rows={applySearch(filteredRows, search.trim(), ['name', 'email', 'role', 'status'])}
+            companyOptions={companyOptions}
+            roleOptions={roleOptions}
+            rows={applySearch(filtered, search.trim(), ['name', 'email', 'companyName', 'roleName', 'statusLabel'])}
             filter={{ options: filterOptions, filters, onFiltersChange: setFilters }}
             search={search}
-            loading={query.isPending}
-            error={query.isError}
-            onRetry={() => void query.refetch()}
+            loading={users.isPending || companies.isPending || roles.isPending}
+            error={users.isError || companies.isError || roles.isError}
+            onRetry={() => {
+                void users.refetch()
+                void companies.refetch()
+                void roles.refetch()
+            }}
         />
     )
 }

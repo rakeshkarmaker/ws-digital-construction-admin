@@ -4,19 +4,19 @@ import { toast } from 'sonner'
 
 type Panel<T> = { kind: 'add' } | { kind: 'view' | 'edit' | 'delete'; record: T }
 
-export function useManagementRecords<T extends { id: string }>(
+export function useManagementRecords<T extends { id: string }, Input extends { id: string } = T>(
     queryKey: readonly string[],
     noun: string,
-    save: (record: T) => Promise<unknown>,
+    save: (record: Input) => Promise<unknown>,
     remove: (id: string) => Promise<unknown>,
 ) {
     const [panel, setPanel] = useState<Panel<T> | null>(null)
     const queryClient = useQueryClient()
     const mutation = useMutation({
-        mutationFn: async (record: T | string) => (typeof record === 'string' ? remove(record) : save(record)),
-        onSuccess: async (_result, record) => {
-            await queryClient.invalidateQueries({ queryKey })
+        mutationFn: async (record: Input | string) => (typeof record === 'string' ? remove(record) : save(record)),
+        onSuccess: (_result, record) => {
             setPanel(null)
+            void queryClient.invalidateQueries({ queryKey })
             toast.success(typeof record === 'string' ? `${noun} deleted` : `${noun} saved`)
         },
         onError: (error) => toast.error(error.message),
@@ -26,7 +26,7 @@ export function useManagementRecords<T extends { id: string }>(
         panel,
         setPanel,
         busy: mutation.isPending,
-        onSave: (record: T) => mutation.mutate(record),
+        onSave: (record: Input) => mutation.mutate(record),
         onDelete: (id: string) => mutation.mutate(id),
     }
 }

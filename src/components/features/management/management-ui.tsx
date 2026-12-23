@@ -23,7 +23,9 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { useManagementRecords } from '@/hooks/use-management-records'
 
-export type ManagementActions<T extends { id: string }> = ReturnType<typeof useManagementRecords<T>>
+export type ManagementActions<T extends { id: string }, Input extends { id: string } = T> = ReturnType<
+    typeof useManagementRecords<T, Input>
+>
 
 export function ManagementPage<T extends { id: string }>({
     title,
@@ -35,6 +37,7 @@ export function ManagementPage<T extends { id: string }>({
     filter,
     loading,
     error,
+    showFooter = false,
     onRetry,
     onAdd,
 }: {
@@ -47,8 +50,9 @@ export function ManagementPage<T extends { id: string }>({
     filter?: FilterBuilderProps
     loading: boolean
     error: boolean
+    showFooter?: boolean
     onRetry: () => void
-    onAdd: () => void
+    onAdd?: () => void
 }) {
     return (
         <section className="flex min-w-0 flex-col gap-6">
@@ -63,9 +67,11 @@ export function ManagementPage<T extends { id: string }>({
                     />
                     {filter && <FilterBuilder {...filter} disabled={loading || error} />}
                 </div>
-                <Button className="h-11 rounded-xl px-4" onClick={onAdd}>
-                    <Plus aria-hidden="true" /> Add {noun}
-                </Button>
+                {onAdd && (
+                    <Button className="h-11 rounded-xl px-4" onClick={onAdd}>
+                        <Plus aria-hidden="true" /> Add {noun}
+                    </Button>
+                )}
             </div>
             {error ? (
                 <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 text-sm">
@@ -82,7 +88,7 @@ export function ManagementPage<T extends { id: string }>({
                     loading={loading}
                     headerVariant="muted"
                     borderedColumns
-                    showFooter={false}
+                    showFooter={showFooter}
                     enableRowSelection={false}
                     selectionMode="none"
                     enableColumnVisibility={false}
@@ -97,10 +103,16 @@ export function RecordActions<T extends { id: string; name: string }>({
     record,
     actions,
     menu = false,
+    onAssign,
+    canEdit = true,
+    canDelete = true,
 }: {
     record: T
-    actions: ManagementActions<T>
+    actions: Pick<ManagementActions<T>, 'setPanel'>
     menu?: boolean
+    onAssign?: () => void
+    canEdit?: boolean
+    canDelete?: boolean
 }) {
     if (menu) {
         return (
@@ -112,10 +124,13 @@ export function RecordActions<T extends { id: string; name: string }>({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => actions.setPanel({ kind: 'view', record })}>View</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => actions.setPanel({ kind: 'edit', record })}>Edit</DropdownMenuItem>
-                    <DropdownMenuItem variant="destructive" onSelect={() => actions.setPanel({ kind: 'delete', record })}>
-                        Delete
-                    </DropdownMenuItem>
+                    {onAssign && <DropdownMenuItem onSelect={onAssign}>Assign role</DropdownMenuItem>}
+                    {canEdit && <DropdownMenuItem onSelect={() => actions.setPanel({ kind: 'edit', record })}>Edit</DropdownMenuItem>}
+                    {canDelete && (
+                        <DropdownMenuItem variant="destructive" onSelect={() => actions.setPanel({ kind: 'delete', record })}>
+                            Delete
+                        </DropdownMenuItem>
+                    )}
                 </DropdownMenuContent>
             </DropdownMenu>
         )
@@ -132,36 +147,40 @@ export function RecordActions<T extends { id: string; name: string }>({
             >
                 <Eye aria-hidden="true" />
             </Button>
-            <Button
-                size="icon-sm"
-                variant="ghost"
-                className="rounded-full bg-muted"
-                aria-label={`Edit ${record.name}`}
-                onClick={() => actions.setPanel({ kind: 'edit', record })}
-            >
-                <Pencil aria-hidden="true" />
-            </Button>
-            <Button
-                size="icon-sm"
-                variant="ghost"
-                className="rounded-full bg-destructive/10 text-destructive"
-                aria-label={`Delete ${record.name}`}
-                onClick={() => actions.setPanel({ kind: 'delete', record })}
-            >
-                <Trash2 aria-hidden="true" />
-            </Button>
+            {canEdit && (
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    className="rounded-full bg-muted"
+                    aria-label={`Edit ${record.name}`}
+                    onClick={() => actions.setPanel({ kind: 'edit', record })}
+                >
+                    <Pencil aria-hidden="true" />
+                </Button>
+            )}
+            {canDelete && (
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    className="rounded-full bg-destructive/10 text-destructive"
+                    aria-label={`Delete ${record.name}`}
+                    onClick={() => actions.setPanel({ kind: 'delete', record })}
+                >
+                    <Trash2 aria-hidden="true" />
+                </Button>
+            )}
         </div>
     )
 }
 
-export function ManagementDialogs<T extends { id: string; name: string }>({
+export function ManagementDialogs<T extends { id: string; name: string }, Input extends { id: string } = T>({
     noun,
     actions,
     details,
     editor,
 }: {
     noun: string
-    actions: ManagementActions<T>
+    actions: ManagementActions<T, Input>
     details: (record: T) => [string, ReactNode][]
     editor: (record?: T) => ReactNode
 }) {
@@ -232,16 +251,18 @@ export function RecordSelect({
     name,
     options,
     value,
+    onValueChange,
 }: {
     label: string
     name: string
     value?: string
+    onValueChange?: (value: string) => void
     options: { value: string; label: string }[]
 }) {
     return (
         <div className="grid gap-2">
             <Label htmlFor={name}>{label}</Label>
-            <Select name={name} defaultValue={value} required>
+            <Select name={name} defaultValue={value} onValueChange={onValueChange} required>
                 <SelectTrigger id={name} className="w-full">
                     <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
                 </SelectTrigger>

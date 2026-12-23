@@ -48,7 +48,7 @@ export const MODULES = {
         title: 'All Projects',
         path: '/projects',
         description: 'Manage all registered projects and their activities.',
-        permissions: ['read'] as const,
+        permissions: COMMON_PERMISSIONS,
     },
     permissions: {
         title: 'Permissions',
@@ -65,7 +65,7 @@ export const MODULES = {
     profile: {
         title: 'Profile',
         path: '/profile',
-        description: 'Update your account name, email, and profile image.',
+        description: 'Manage your name, email address, and profile photo.',
         permissions: ['read', 'update'] as const,
     },
     'change-password': {
@@ -96,6 +96,11 @@ export type ModulePermission<TModule extends ModuleKey = ModuleKey> = (typeof MO
 
 // ---------- 4. Iteration / lookup helpers ----------
 export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[]
+
+export const WORKSPACE_MODULE_KEYS = MODULE_KEYS.filter((key) => key !== 'permissions' && key !== 'user-management')
+
+export const getWorkspaceActions = (key: ModuleKey): readonly PermissionKey[] =>
+    key === 'notifications' ? ['read'] : MODULES[key].permissions
 
 export const getModule = <TModule extends ModuleKey>(key: TModule): (typeof MODULES)[TModule] => MODULES[key]
 
