@@ -1,37 +1,49 @@
-import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { dashboardApi } from '@/api/dashboard'
+import { projectOptions, projectsApi, projectsKey } from '@/api/projects'
 import { ProjectDocumentationUI } from '@/components/features/dashboard/project-documentation-ui'
+import { hasModulePermission } from '@/lib/permission'
 
-export const Route = createFileRoute('/__main/projects/$projectId/documentation')({
-    component: ProjectDocumentationRoute,
-})
+export const Route = createFileRoute('/__main/projects/$projectId/documentation')({ component: ProjectDocumentationRoute })
 
 function ProjectDocumentationRoute() {
     const { projectId } = Route.useParams()
-    const id = Number(projectId)
+    const { user } = Route.useRouteContext()
     const queryClient = useQueryClient()
-    const [content, setContent] = useState('')
-    const { data: project, isLoading } = useQuery({ queryKey: ['dashboard', 'project', id], queryFn: () => dashboardApi.project(id) })
-    const updateDocumentation = useMutation({
-        mutationFn: ({ projectId: targetId, documentation }: { projectId: number; documentation: string }) => dashboardApi.updateDocumentation(targetId, documentation),
-        onSuccess: (savedProject) => queryClient.setQueryData(['dashboard', 'project', id], savedProject),
+    const options = projectOptions(projectId)
+    const query = useQuery(options)
+    const save = useMutation({
+        mutationFn: (documentation: string) => projectsApi.updateDocumentation(projectId, documentation),
+        onSuccess: (project) => {
+            queryClient.setQueryData(options.queryKey, project)
+            void queryClient.invalidateQueries({ queryKey: projectsKey, exact: true })
+            toast.success('Project documentation saved')
+        },
+        onError: (error) => toast.error(error.message),
     })
 
-    useEffect(() => {
-        if (project) setContent(project.documentation ?? `<p>${project.description}</p>`)
-    }, [project])
+    const remove = useMutation({
+        mutationFn: () => projectsApi.deleteDocumentation(projectId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: options.queryKey, exact: true })
+            void queryClient.invalidateQueries({ queryKey: projectsKey, exact: true })
+            toast.success('Documentation deleted')
+        },
+        onError: (error) => toast.error(error.message),
+    })
 
-    const handleSave = async () => {
-        try {
-            await updateDocumentation.mutateAsync({ projectId: id, documentation: content })
-            toast.success('Project documentation saved.')
-        } catch {
-            toast.error('Unable to save project documentation.')
-        }
-    }
+    if (query.isError) throw query.error
 
-    return <ProjectDocumentationUI projectId={projectId} projectName={project?.name} category={project?.category} content={content} isLoading={isLoading} isSaving={updateDocumentation.isPending} onContentChange={setContent} onSave={handleSave} />
+    return (
+        <ProjectDocumentationUI
+            key={projectId + ':' + (query.data?.updatedAt ?? '')}
+            projectName={query.data?.name}
+            content={query.data?.documentation ?? ''}
+            isLoading={query.isPending}
+            isSaving={save.isPending || remove.isPending}
+            onDelete={query.data?.documentation && hasModulePermission(user, 'projects', 'delete') ? () => remove.mutate() : undefined}
+            onSave={hasModulePermission(user, 'projects', 'update') ? (value) => save.mutate(value) : undefined}
+        />
+    )
 }

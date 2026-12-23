@@ -1,18 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { dashboardApi } from '@/api/dashboard'
-import { ProjectDocumentsUI } from '@/components/features/dashboard/project-documents-ui'
+import { ProjectResourcesPage } from '@/components/features/dashboard/project-resources-page'
 
-export const Route = createFileRoute('/__main/projects/$projectId/documents')({
-    component: ProjectDocumentsRoute,
-})
+export const Route = createFileRoute('/__main/projects/$projectId/documents')({ component: ProjectResourcesRoute })
 
-function ProjectDocumentsRoute() {
+function ProjectResourcesRoute() {
     const { projectId } = Route.useParams()
-    const id = Number(projectId)
-    const { data: project, isLoading: projectLoading } = useQuery({ queryKey: ['dashboard', 'project', id], queryFn: () => dashboardApi.project(id) })
-    const { data: documents, isLoading: documentsLoading } = useQuery({ queryKey: ['dashboard', 'project', id, 'documents'], queryFn: () => dashboardApi.documents(id) })
-
-    return <ProjectDocumentsUI projectId={projectId} projectName={project?.name} category={project?.category} documents={documents} isLoading={projectLoading || documentsLoading} onDownload={(document) => toast.info(`Download is not configured for ${document.name}.`)} />
+    const { user } = Route.useRouteContext()
+    return <ProjectResourcesPage projectId={projectId} kind="documents" user={user} />
 }
