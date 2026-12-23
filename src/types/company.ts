@@ -6,8 +6,8 @@ export type Company = {
     contact: string
     email: string
     location: string
-    projects: number
+    readonly projects: number
     status: CompanyStatus
 }
 
-export type CompanyInput = Omit<Company, 'id'>
+export type CompanyInput = Omit<Company, 'id' | 'projects'>

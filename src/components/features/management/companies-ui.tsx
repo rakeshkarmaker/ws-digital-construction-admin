@@ -1,4 +1,4 @@
-import type { Company } from '@/types/company'
+import type { Company, CompanyInput } from '@/types/company'
 import type { ComponentProps } from 'react'
 import {
     ManagementDialogs,
@@ -13,9 +13,15 @@ import type { ManagementActions } from './management-ui'
 
 export function CompaniesUI({
     actions,
+    canCreate,
+    canEdit,
+    canDelete,
     ...page
 }: Omit<ComponentProps<typeof ManagementPage<Company>>, 'title' | 'description' | 'noun' | 'columns' | 'onAdd'> & {
-    actions: ManagementActions<Company>
+    actions: ManagementActions<Company, CompanyInput & { id: string }>
+    canCreate: boolean
+    canEdit: boolean
+    canDelete: boolean
 }) {
     return (
         <>
@@ -24,7 +30,7 @@ export function CompaniesUI({
                 title="Companies Management"
                 description="Commercial Building"
                 noun="Company"
-                onAdd={() => actions.setPanel({ kind: 'add' })}
+                onAdd={canCreate ? () => actions.setPanel({ kind: 'add' }) : undefined}
                 columns={[
                     { key: 'name', header: 'Company', render: (row) => row.name, enableSorting: false },
                     { key: 'contact', header: 'Contact', render: (row) => row.contact, enableSorting: false },
@@ -32,7 +38,11 @@ export function CompaniesUI({
                     { key: 'location', header: 'Location', render: (row) => row.location, enableSorting: false },
                     { key: 'projects', header: 'Projects', render: (row) => row.projects, enableSorting: false },
                     { key: 'status', header: 'Status', render: (row) => <StatusLabel status={row.status} />, enableSorting: false },
-                    { key: 'action', header: 'Action', render: (record) => <RecordActions record={record} actions={actions} /> },
+                    {
+                        key: 'action',
+                        header: 'Action',
+                        render: (record) => <RecordActions record={record} actions={actions} canEdit={canEdit} canDelete={canDelete} />,
+                    },
                 ]}
             />
             <ManagementDialogs
@@ -57,16 +67,14 @@ export function CompaniesUI({
                                 contact: String(data.get('contact')).trim(),
                                 email: String(data.get('email')).trim(),
                                 location: String(data.get('location')).trim(),
-                                projects: Number(data.get('projects')),
                                 status: data.get('status') === 'Inactive' ? 'Inactive' : 'Active',
                             })
                         }}
                     >
-                        <RecordField name="name" label="Company name" defaultValue={row?.name} pattern=".*\S.*" />
-                        <RecordField name="contact" label="Contact" defaultValue={row?.contact} pattern=".*\S.*" />
-                        <RecordField name="email" label="Email" type="email" defaultValue={row?.email} />
-                        <RecordField name="location" label="Location" defaultValue={row?.location} pattern=".*\S.*" />
-                        <RecordField name="projects" label="Projects" type="number" min={0} step={1} defaultValue={row?.projects ?? 0} />
+                        <RecordField name="name" label="Company name" defaultValue={row?.name} maxLength={255} pattern=".*\S.*" />
+                        <RecordField name="contact" label="Contact" defaultValue={row?.contact} maxLength={255} pattern=".*\S.*" />
+                        <RecordField name="email" label="Email" type="email" defaultValue={row?.email} maxLength={255} />
+                        <RecordField name="location" label="Location" defaultValue={row?.location} maxLength={255} pattern=".*\S.*" />
                         <RecordStatusSelect value={row?.status} />
                         <RecordSubmit busy={actions.busy} />
                     </form>
