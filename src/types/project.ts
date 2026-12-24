@@ -17,7 +17,22 @@ export type ProjectSummary = {
     updatedAt: string
 }
 
-export type ProjectDetails = ProjectSummary & { documentation: string | null }
+export type EntryDraft = {
+    body: string
+    images: File[]
+    removeImages: string[]
+}
+
+export type ProjectEntry = {
+    images: { id: string }[]
+    id: string
+    projectId: string
+    body: string
+    authorName: string | null
+    editorName: string | null
+    createdAt: string
+    updatedAt: string
+}
 
 export type ProjectInput = {
     name: string

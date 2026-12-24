@@ -1,48 +1,67 @@
+import type { EntryDraft } from '@/types/project'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { projectOptions, projectsApi, projectsKey } from '@/api/projects'
+import { documentationApi, documentationOptions, projectsKey } from '@/api/projects'
 import { ProjectDocumentationUI } from '@/components/features/dashboard/project-documentation-ui'
 import { hasModulePermission } from '@/lib/permission'
 
 export const Route = createFileRoute('/__main/projects/$projectId/documentation')({ component: ProjectDocumentationRoute })
 
+type Change = { action: 'create'; draft: EntryDraft } | { action: 'edit'; id: string; draft: EntryDraft } | { action: 'delete'; id: string }
+
 function ProjectDocumentationRoute() {
     const { projectId } = Route.useParams()
     const { user } = Route.useRouteContext()
-    const queryClient = useQueryClient()
-    const options = projectOptions(projectId)
+    const client = useQueryClient()
+    const options = documentationOptions(projectId)
     const query = useQuery(options)
-    const save = useMutation({
-        mutationFn: (documentation: string) => projectsApi.updateDocumentation(projectId, documentation),
-        onSuccess: (project) => {
-            queryClient.setQueryData(options.queryKey, project)
-            void queryClient.invalidateQueries({ queryKey: projectsKey, exact: true })
-            toast.success('Project documentation saved')
+    const mutation = useMutation({
+        mutationFn: async (change: Change) => {
+            if (change.action === 'delete') return documentationApi.delete(projectId, change.id)
+            if (change.action === 'edit') return documentationApi.edit(projectId, change.id, change.draft)
+            return documentationApi.create(projectId, change.draft)
         },
-        onError: (error) => toast.error(error.message),
-    })
-
-    const remove = useMutation({
-        mutationFn: () => projectsApi.deleteDocumentation(projectId),
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: options.queryKey, exact: true })
-            void queryClient.invalidateQueries({ queryKey: projectsKey, exact: true })
-            toast.success('Documentation deleted')
+        onSuccess: async (entry, change) => {
+            await client.cancelQueries({ queryKey: options.queryKey })
+            client.setQueryData(options.queryKey, (rows = []) => {
+                if (change.action === 'delete') return rows.filter((row) => row.id !== change.id)
+                if (!entry) return rows
+                if (rows.some((row) => row.id === entry.id)) return rows.map((row) => (row.id === entry.id ? entry : row))
+                return [entry, ...rows]
+            })
+            void client.invalidateQueries({ queryKey: projectsKey, exact: true })
+            void client.invalidateQueries({ queryKey: options.queryKey })
+            toast.success(change.action === 'delete' ? 'Entry deleted' : change.action === 'edit' ? 'Changes saved' : 'Update posted')
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error, change) => {
+            if (change.action === 'delete') toast.error(error.message)
+        },
     })
-
-    if (query.isError) throw query.error
-
     return (
         <ProjectDocumentationUI
-            key={projectId + ':' + (query.data?.updatedAt ?? '')}
-            content={query.data?.documentation ?? ''}
-            isLoading={query.isPending}
-            isSaving={save.isPending || remove.isPending}
-            onDelete={query.data?.documentation && hasModulePermission(user, 'projects', 'delete') ? () => remove.mutate() : undefined}
-            onSave={hasModulePermission(user, 'projects', 'update') ? (value) => save.mutate(value) : undefined}
+            key={projectId}
+            author={user.name}
+            entries={query.data ?? []}
+            loading={query.isPending}
+            error={query.error?.message}
+            retry={() => void query.refetch()}
+            busy={mutation.isPending}
+            post={
+                hasModulePermission(user, 'projects', 'create')
+                    ? async (draft) => {
+                          await mutation.mutateAsync({ action: 'create', draft })
+                      }
+                    : undefined
+            }
+            update={
+                hasModulePermission(user, 'projects', 'update')
+                    ? async (id, draft) => {
+                          await mutation.mutateAsync({ action: 'edit', id, draft })
+                      }
+                    : undefined
+            }
+            remove={hasModulePermission(user, 'projects', 'delete') ? (id) => mutation.mutate({ action: 'delete', id }) : undefined}
         />
     )
 }
