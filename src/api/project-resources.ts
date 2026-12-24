@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { authenticatedBlob, authenticatedRequest } from '@/api/auth'
 import { projectsKey } from '@/api/projects'
 import type { ProjectResource, ProjectResourceInput, ProjectResourceKind } from '@/types/project-resource'
@@ -23,8 +24,8 @@ export const projectResourceApi = {
     delete: (projectId: string, kind: ProjectResourceKind, id: string) =>
         authenticatedRequest<void>(resourcePath({ projectId, kind, id }), 'DELETE'),
     file: (record: ProjectResource) => authenticatedBlob(resourcePath(record) + '/file'),
-    async download(record: ProjectResource) {
-        const blob = await projectResourceApi.file(record)
+    async download(client: QueryClient, record: ProjectResource) {
+        const blob = await client.fetchQuery(projectFileOptions(record))
         const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
         link.href = url
@@ -41,4 +42,13 @@ export const projectResourceOptions = (projectId: string, kind: ProjectResourceK
         queryKey: resourceKey(projectId, kind),
         queryFn: () => authenticatedRequest<ProjectResource[]>(path(projectId, kind), 'GET'),
         staleTime: 60_000,
+    })
+
+export const projectFileOptions = (item: ProjectResource) =>
+    queryOptions({
+        queryKey: ['project-resource-file', item.projectId, item.kind, item.id, item.updatedAt],
+        queryFn: () => projectResourceApi.file(item),
+        staleTime: 60_000,
+        gcTime: 30_000,
+        retry: false,
     })

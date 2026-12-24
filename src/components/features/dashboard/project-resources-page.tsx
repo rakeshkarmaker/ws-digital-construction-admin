@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { Download, ExternalLink, Plus } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { ProjectMedia } from './project-media'
+import { MediaPreview, useObjectUrl } from './project-media-preview'
+import { useRef, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Download, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { projectResourceApi, projectResourceOptions } from '@/api/project-resources'
 import { Button } from '@/components/ui/button'
@@ -27,41 +30,6 @@ const imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'imag
 type Row = ProjectResource & { name: string }
 type SaveInput = ProjectResourceInput & { id: string; file?: File }
 
-function useObjectUrl(blob: Blob | undefined) {
-    const [url, setUrl] = useState<string>()
-    useEffect(() => {
-        if (!blob) {
-            setUrl(undefined)
-            return
-        }
-        const next = URL.createObjectURL(blob)
-        setUrl(next)
-        return () => URL.revokeObjectURL(next)
-    }, [blob])
-    return url
-}
-
-function ResourcePreview({ resource }: { resource: ProjectResource }) {
-    const media = useQuery({
-        queryKey: ['project-resource-file', resource.id, resource.updatedAt],
-        queryFn: () => projectResourceApi.file(resource),
-        retry: false,
-        gcTime: 0,
-    })
-    const url = useObjectUrl(media.data)
-    if (media.isError)
-        return (
-            <p role="alert" className="text-destructive">
-                Unable to load the preview.
-            </p>
-        )
-    return url ? (
-        <img src={url} alt={resource.title} className="max-h-88 w-full rounded-md object-contain" />
-    ) : (
-        <p role="status">Loading preview.</p>
-    )
-}
-
 function ResourceEditor({
     record,
     kind,
@@ -73,6 +41,7 @@ function ResourceEditor({
     saving: boolean
     onSave: (input: SaveInput) => void
 }) {
+    const replacement = useRef<HTMLInputElement>(null)
     const [file, setFile] = useState<File>()
     const [removeFile, setRemoveFile] = useState(false)
     const [error, setError] = useState('')
@@ -92,11 +61,19 @@ function ResourceEditor({
 
     return (
         <form
-            className="grid gap-4"
+            className="grid min-w-0 grid-cols-1 gap-4"
             onSubmit={(event) => {
                 event.preventDefault()
                 const data = new FormData(event.currentTarget)
                 const text = (key: string) => String(data.get(key) ?? '').trim()
+                if (!text('title')) {
+                    setError('Enter a title.')
+                    return
+                }
+                if (kind === 'scans' && !text('sourceUrl').toLowerCase().startsWith('https://')) {
+                    setError('Enter an HTTPS link to the scan.')
+                    return
+                }
                 if (kind !== 'scans' && !file && !record?.fileName) {
                     setError('Choose a file.')
                     return
@@ -114,7 +91,14 @@ function ResourceEditor({
         >
             <RecordField name="title" label="Title" defaultValue={record?.title} maxLength={255} />
             {kind === 'scans' && (
-                <RecordField name="sourceUrl" label="HTTPS scan link" type="url" defaultValue={record?.sourceUrl ?? undefined} />
+                <RecordField
+                    name="sourceUrl"
+                    label="HTTPS scan link"
+                    placeholder="https://"
+                    maxLength={2048}
+                    type="url"
+                    defaultValue={record?.sourceUrl ?? undefined}
+                />
             )}
             {kind !== 'documents' && (
                 <RecordField
@@ -149,23 +133,72 @@ function ResourceEditor({
                 </div>
             ) : (
                 <>
-                    <ImagePicker
-                        label={kind === 'scans' ? 'Optional scan preview' : 'Progress photo'}
-                        preview={mediaUrl}
-                        accept={imageTypes.join(',')}
-                        disabled={saving}
-                        onSelect={select}
-                        onRemove={() => setFile(undefined)}
-                    />
-                    {!file && record?.fileName && !removeFile && (
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                            <span>Current image: {record.fileName}</span>
-                            {kind === 'scans' && (
-                                <Button type="button" variant="ghost" size="sm" onClick={() => setRemoveFile(true)}>
-                                    Remove preview
-                                </Button>
-                            )}
+                    {record?.fileName && !removeFile && !file ? (
+                        <div className="flex min-w-0 items-center gap-3 rounded-lg border p-3">
+                            <div className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
+                                <MediaPreview item={record} />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="truncate text-sm font-medium" title={record.fileName}>
+                                    {record.fileName}
+                                </p>
+                                <input
+                                    hidden
+                                    ref={replacement}
+                                    type="file"
+                                    accept={imageTypes.join(',')}
+                                    onChange={(event) => {
+                                        const next = event.target.files?.[0]
+                                        if (next) select(next)
+                                        event.target.value = ''
+                                    }}
+                                />
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    <Button type="button" variant="outline" disabled={saving} onClick={() => replacement.current?.click()}>
+                                        Replace image
+                                    </Button>
+                                    {kind === 'scans' && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            disabled={saving}
+                                            onClick={() => {
+                                                setRemoveFile(true)
+                                                setError('')
+                                            }}
+                                        >
+                                            Remove preview
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
+                    ) : (
+                        <ImagePicker
+                            label={kind === 'scans' ? 'Optional scan preview' : 'Progress photo'}
+                            preview={mediaUrl}
+                            accept={imageTypes.join(',')}
+                            disabled={saving}
+                            onSelect={select}
+                            onRemove={() => {
+                                setFile(undefined)
+                                setError('')
+                            }}
+                        />
+                    )}
+                    <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, AVIF or GIF up to 5 MB</p>
+                    {removeFile && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={saving}
+                            onClick={() => {
+                                setRemoveFile(false)
+                                setError('')
+                            }}
+                        >
+                            Restore scan preview
+                        </Button>
                     )}
                 </>
             )}
@@ -191,6 +224,8 @@ export function ProjectResourcesPage({
     selectedId?: string
 }) {
     const section = sections[kind]
+    const navigate = useNavigate()
+    const client = useQueryClient()
     const options = projectResourceOptions(projectId, kind)
     const query = useQuery(options)
     const [search, setSearch] = useState('')
@@ -198,82 +233,101 @@ export function ProjectResourcesPage({
         options.queryKey,
         section.singular,
         ({ id, file, ...input }) => projectResourceApi.save(projectId, kind, id, input, file),
-        (id) => projectResourceApi.delete(projectId, kind, id),
+        async (id) => {
+            await projectResourceApi.delete(projectId, kind, id)
+            if (selectedId === id) void navigate({ to: '/projects/$projectId/scans', params: { projectId }, replace: true })
+        },
     )
-    const download = useMutation({ mutationFn: projectResourceApi.download, onError: (error) => toast.error(error.message) })
-    const rows = (query.data ?? [])
-        .filter(
-            (record) =>
-                (!selectedId || record.id === selectedId) &&
-                (record.title + ' ' + (record.fileName ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
-        )
-        .map((record) => ({ ...record, name: record.title }))
+    const download = useMutation({
+        mutationFn: (record: Row) => projectResourceApi.download(client, record),
+        onError: (error) => toast.error(error.message),
+    })
+    const rows = (query.data ?? []).map((record) => ({ ...record, name: record.title }))
+    const documents =
+        kind !== 'documents'
+            ? []
+            : rows.filter((record) => (record.title + ' ' + (record.fileName ?? '')).toLowerCase().includes(search.trim().toLowerCase()))
+    const canEdit = hasModulePermission(user, 'projects', 'update')
+    const canDelete = hasModulePermission(user, 'projects', 'delete')
+    const add = hasModulePermission(user, 'projects', 'create') ? () => actions.setPanel({ kind: 'add' }) : undefined
     const view = actions.panel?.kind === 'view' ? actions.panel.record : null
 
     return (
-        <section className="grid gap-5">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-3xl font-bold tracking-tight">{section.title}</h1>
-                {hasModulePermission(user, 'projects', 'create') && !selectedId && (
-                    <Button onClick={() => actions.setPanel({ kind: 'add' })}>
-                        <Plus aria-hidden="true" /> Add {section.singular.toLowerCase()}
-                    </Button>
-                )}
-            </header>
-
-            {!selectedId && (
-                <Input
-                    className="max-w-sm"
-                    aria-label={'Search ' + section.title}
-                    placeholder="Search by name"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
+        <>
+            {kind !== 'documents' ? (
+                <ProjectMedia
+                    key={projectId + kind}
+                    projectId={projectId}
+                    items={rows}
+                    kind={kind}
+                    selectedId={selectedId}
+                    loading={query.isPending}
+                    error={query.error?.message}
+                    retry={() => void query.refetch()}
+                    add={add}
+                    edit={canEdit ? (record) => actions.setPanel({ kind: 'edit', record }) : undefined}
+                    remove={canDelete ? (record) => actions.setPanel({ kind: 'delete', record }) : undefined}
+                    download={(record) => download.mutate(record)}
+                    downloading={download.isPending ? download.variables.id : undefined}
                 />
-            )}
-            {query.isPending && (
-                <p role="status" className="text-sm text-muted-foreground">
-                    Loading {section.title.toLowerCase()}.
-                </p>
-            )}
-            {query.isError && (
-                <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
-                    <span>{query.error.message}</span>
-                    <Button variant="outline" onClick={() => void query.refetch()}>
-                        Retry
-                    </Button>
-                </div>
-            )}
-            {!query.isPending && !query.isError && (
-                <div className="grid gap-3">
-                    {rows.map((record) => (
-                        <Card key={record.id}>
-                            <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="min-w-0">
-                                    <h2 className="wrap-break-word font-semibold">{record.title}</h2>
-                                    {record.fileName && <p className="wrap-break-word text-sm text-muted-foreground">{record.fileName}</p>}
-                                    {record.capturedOn && (
-                                        <time className="text-sm text-muted-foreground" dateTime={record.capturedOn}>
-                                            {record.capturedOn}
-                                        </time>
-                                    )}
-                                </div>
-                                <RecordActions
-                                    record={record}
-                                    actions={actions}
-                                    canEdit={hasModulePermission(user, 'projects', 'update')}
-                                    canDelete={hasModulePermission(user, 'projects', 'delete')}
-                                />
-                            </CardContent>
-                        </Card>
-                    ))}
-                    {!rows.length && (
-                        <p className="text-muted-foreground">
-                            {selectedId ? 'Scan not found.' : search ? 'No matching results.' : section.empty}
+            ) : (
+                <section className="grid gap-5">
+                    <header className="flex flex-wrap items-center justify-between gap-3">
+                        <h1 className="text-3xl font-bold tracking-tight">{section.title}</h1>
+                        {add && (
+                            <Button onClick={add}>
+                                <Plus aria-hidden="true" /> Add {section.singular.toLowerCase()}
+                            </Button>
+                        )}
+                    </header>
+
+                    <Input
+                        className="max-w-sm"
+                        aria-label={'Search ' + section.title}
+                        placeholder="Search by name"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    {query.isPending && (
+                        <p role="status" className="text-sm text-muted-foreground">
+                            Loading {section.title.toLowerCase()}.
                         </p>
                     )}
-                </div>
+                    {query.isError && (
+                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
+                            <span>{query.error.message}</span>
+                            <Button variant="outline" onClick={() => void query.refetch()}>
+                                Retry
+                            </Button>
+                        </div>
+                    )}
+                    {!query.isPending && !query.isError && (
+                        <div className="grid gap-3">
+                            {documents.map((record) => (
+                                <Card key={record.id}>
+                                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h2 className="wrap-break-word font-semibold">{record.title}</h2>
+                                            {record.fileName && (
+                                                <p className="wrap-break-word text-sm text-muted-foreground">{record.fileName}</p>
+                                            )}
+                                            {record.capturedOn && (
+                                                <time className="text-sm text-muted-foreground" dateTime={record.capturedOn}>
+                                                    {record.capturedOn}
+                                                </time>
+                                            )}
+                                        </div>
+                                        <RecordActions record={record} actions={actions} canEdit={canEdit} canDelete={canDelete} />
+                                    </CardContent>
+                                </Card>
+                            ))}
+                            {!documents.length && (
+                                <p className="text-muted-foreground">{search ? 'No matching results.' : section.empty}</p>
+                            )}
+                        </div>
+                    )}
+                </section>
             )}
-
             {view ? (
                 <Dialog
                     open
@@ -286,19 +340,10 @@ export function ProjectResourcesPage({
                             <DialogTitle>{view.title}</DialogTitle>
                             <DialogDescription>{section.singular} details</DialogDescription>
                         </DialogHeader>
-                        {view.fileType?.startsWith('image/') && <ResourcePreview resource={view} />}
                         {view.description && <p className="whitespace-pre-wrap">{view.description}</p>}
-                        {view.capturedOn && <p className="text-sm text-muted-foreground">Capture date: {view.capturedOn}</p>}
-                        {view.sourceUrl && (
-                            <Button variant="outline" asChild>
-                                <a href={view.sourceUrl} target="_blank" rel="noopener noreferrer">
-                                    Open scan <ExternalLink />
-                                </a>
-                            </Button>
-                        )}
                         {view.fileName && (
                             <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate(view)}>
-                                <Download /> Download {kind === 'documents' ? 'document' : 'image'}
+                                <Download /> Download document
                             </Button>
                         )}
                     </DialogContent>
@@ -319,6 +364,6 @@ export function ProjectResourcesPage({
                     )}
                 />
             )}
-        </section>
+        </>
     )
 }
