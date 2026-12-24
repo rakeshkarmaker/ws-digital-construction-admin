@@ -21,6 +21,7 @@ export function SiteHeader({ user }: { user: AdminUser }) {
     const pathSegments = pathname.split('/').filter(Boolean)
     const isProjectSubroute = pathSegments[0] === 'projects' && pathSegments.length > 1
 
+    const isScanDetail = isProjectSubroute && pathSegments[2] === 'scans' && pathSegments.length > 3
     const moduleKey = getModuleByPath(pathname) ?? (pathSegments[0] === 'projects' ? 'projects' : undefined)
     const currentModule = moduleKey ? MODULES[moduleKey] : undefined
     const formattedModule = getPageTitle(pathname, currentModule?.title)
@@ -33,8 +34,10 @@ export function SiteHeader({ user }: { user: AdminUser }) {
     }, [formattedModule])
 
     return (
-        <header className="sticky top-0 z-50 flex w-full items-center border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className={`flex h-(--header-height) w-full items-center justify-between gap-3 px-4 sm:px-6 ${isProjectSubroute ? 'mb-9 xl:mb-0' : ''}`}>
+        <header className="@container sticky top-0 z-50 flex w-full items-center border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div
+                className={`flex h-(--header-height) w-full items-center justify-between gap-3 px-4 sm:px-6 ${isProjectSubroute ? 'mb-9 @min-[76rem]:mb-0' : ''}`}
+            >
                 <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <Button
                         className="h-8 w-8 text-foreground hover:bg-accent"
@@ -58,7 +61,7 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                         <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-auto hidden md:block" />
                         <ProjectBackLink pathname={pathname} />
                         <Breadcrumb
-                            className={isProjectSubroute ? 'absolute inset-x-4 bottom-2 min-w-0 xl:static' : 'hidden sm:block'}
+                            className={isProjectSubroute ? 'absolute inset-x-4 bottom-2 min-w-0 @min-[76rem]:static' : 'hidden sm:block'}
                         >
                             <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs">
                                 <BreadcrumbItem className={isProjectSubroute ? 'hidden sm:inline-flex' : undefined}>
@@ -96,15 +99,19 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                                 {isProjectSubroute && (
                                     <>
                                         <BreadcrumbSeparator className="hidden sm:flex" />
-                                        <BreadcrumbItem>
+                                        <BreadcrumbItem className={isScanDetail ? 'hidden sm:inline-flex' : undefined}>
                                             <BreadcrumbLink asChild>
                                                 <Link to="/projects" preload="intent">
                                                     {MODULES.projects.title}
                                                 </Link>
                                             </BreadcrumbLink>
                                         </BreadcrumbItem>
-                                        <ProjectBreadcrumb projectId={pathSegments[1]} nested={pathSegments.length > 2} />
-                                        {pathSegments[2] === 'scans' && pathSegments.length > 3 && (
+                                        <ProjectBreadcrumb
+                                            projectId={pathSegments[1]}
+                                            nested={pathSegments.length > 2}
+                                            hideParent={isScanDetail}
+                                        />
+                                        {isScanDetail && (
                                             <>
                                                 <BreadcrumbSeparator />
                                                 <BreadcrumbItem>
@@ -163,7 +170,7 @@ export function SiteHeader({ user }: { user: AdminUser }) {
                 </div>
 
                 <div className="flex items-center gap-2 sm:gap-2.5">
-                    <SearchForm className="w-36 sm:w-56 md:w-64" />
+                    <SearchForm className={isProjectSubroute ? 'w-24 min-[380px]:w-36 sm:w-56 md:w-64' : 'w-36 sm:w-56 md:w-64'} />
                     {hasModulePermission(user, 'notifications', 'read') && (
                         <Button
                             variant="ghost"
@@ -185,13 +192,13 @@ export function SiteHeader({ user }: { user: AdminUser }) {
     )
 }
 
-function ProjectBreadcrumb({ projectId, nested }: { projectId: string; nested: boolean }) {
+function ProjectBreadcrumb({ projectId, nested, hideParent }: { projectId: string; nested: boolean; hideParent: boolean }) {
     const { data } = useQuery(projectOptions(projectId))
     const name = data?.name ?? 'Project Details'
 
     return (
         <>
-            <BreadcrumbSeparator />
+            <BreadcrumbSeparator className={hideParent ? 'hidden sm:flex' : undefined} />
             <BreadcrumbItem className="min-w-0">
                 {nested ? (
                     <BreadcrumbLink asChild>
