@@ -1,3 +1,7 @@
+import { Plus } from 'lucide-react'
+import { DataTable } from '@/components/shared/datatables'
+import { FilterBuilder, SearchInput } from '@/components/shared/searching'
+import type { FilterBuilderProps } from '@/components/shared/searching'
 import { MODULE_KEYS, MODULES, WORKSPACE_MODULE_KEYS, getWorkspaceActions } from '@/lib/module'
 import type { WorkspaceRole } from '@/types/workspace-access'
 import type { AdminUserInput, AdminUserRow, ManagedUser } from '@/types/user'
@@ -5,34 +9,31 @@ import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useState, type ComponentProps } from 'react'
-import {
-    ManagementDialogs,
-    ManagementPage,
-    ModuleBadge,
-    RecordActions,
-    RecordField,
-    RecordSelect,
-    RecordSubmit,
-    StatusLabel,
-} from './management-ui'
+import { useState } from 'react'
+import { ManagementDialogs, ModuleBadge, RecordActions, RecordField, RecordSelect, RecordSubmit, StatusLabel } from './management-ui'
 import type { ManagementActions } from './management-ui'
 
-type PageProps<T extends { id: string }, Input extends { id: string } = T> = Omit<
-    ComponentProps<typeof ManagementPage<T>>,
-    'title' | 'description' | 'noun' | 'columns' | 'onAdd'
-> & {
-    actions: ManagementActions<T, Input>
+type PageProps<T extends { id: string }, TInput extends { id: string } = T> = {
+    rows: T[]
+    search: string
+    loading: boolean
+    error: boolean
+    onRetry: () => void
+    actions: ManagementActions<T, TInput>
 }
 
 export type RoleRow = Omit<WorkspaceRole, 'employees'> & { employees: string }
 
+function roleModuleLabels(role: RoleRow) {
+    if (role.builtIn) return ['Full access']
+    return MODULE_KEYS.filter((key) => role.permissions[key]?.length).map((key) => MODULES[key].title)
+}
+
 function RoleModules({ role }: { role: RoleRow }) {
-    if (role.builtIn) return <ModuleBadge>Full access</ModuleBadge>
     return (
         <div className="flex flex-wrap gap-1.5">
-            {MODULE_KEYS.filter((key) => role.permissions[key]?.length).map((key) => (
-                <ModuleBadge key={key}>{MODULES[key].title}</ModuleBadge>
+            {roleModuleLabels(role).map((label) => (
+                <ModuleBadge key={label}>{label}</ModuleBadge>
             ))}
         </div>
     )
@@ -41,49 +42,79 @@ function RoleModules({ role }: { role: RoleRow }) {
 export function PermissionsUI({
     actions,
     onAssign,
-    ...page
+    rows,
+    search,
+    loading,
+    error,
+    onRetry,
 }: PageProps<RoleRow> & {
     onAssign: (role: RoleRow) => void
 }) {
     return (
         <>
-            <ManagementPage
-                {...page}
-                title="Role Management"
-                description="Create admin workspace roles and choose which modules they can access."
-                noun="Role"
-                onAdd={() => actions.setPanel({ kind: 'add' })}
-                columns={[
-                    { key: 'name', header: 'Role', render: (row) => row.name, enableSorting: false },
-                    {
-                        key: 'employees',
-                        header: 'Assigned Employees',
-                        render: (row) => row.employees || 'Unassigned',
-                        enableSorting: false,
-                    },
-                    {
-                        key: 'modules',
-                        header: 'Module Mapped',
-                        className: 'w-1/2 min-w-60',
-                        render: (row) => <RoleModules role={row} />,
-                        enableSorting: false,
-                    },
-                    {
-                        key: 'action',
-                        header: 'Action',
-                        render: (record) => (
-                            <RecordActions
-                                record={record}
-                                actions={actions}
-                                menu
-                                canEdit={!record.builtIn}
-                                canDelete={!record.builtIn}
-                                onAssign={record.builtIn ? undefined : () => onAssign(record)}
-                            />
-                        ),
-                    },
-                ]}
-            />
+            <section className="flex min-w-0 flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                        <SearchInput
+                            value={search}
+                            aria-label="Search roles"
+                            placeholder="Search roles"
+                            className="h-11 max-w-sm flex-[1_1_12rem]"
+                        />
+                    </div>
+                    <Button
+                        className="h-11 rounded-xl px-4"
+                        onClick={() => {
+                            actions.setPanel({ kind: 'add' })
+                        }}
+                    >
+                        <Plus aria-hidden="true" /> Add Role
+                    </Button>
+                </div>
+                {error ? (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 text-sm">
+                        <span>Unable to load roles.</span>
+                        <Button variant="outline" onClick={onRetry}>
+                            Retry
+                        </Button>
+                    </div>
+                ) : (
+                    <DataTable
+                        data={rows}
+                        noun="roles"
+                        loading={loading}
+                        columns={[
+                            { key: 'name', header: 'Role', render: (row) => row.name },
+                            {
+                                key: 'employees',
+                                header: 'Assigned Employees',
+                                render: (row) => row.employees || 'Unassigned',
+                            },
+                            {
+                                key: 'modules',
+                                header: 'Module Mapped',
+                                accessor: (row) => roleModuleLabels(row).join(', '),
+                                className: 'w-1/2 min-w-60',
+                                render: (row) => <RoleModules role={row} />,
+                            },
+                            {
+                                key: 'action',
+                                header: 'Actions',
+                                className: 'whitespace-nowrap',
+                                render: (record) => (
+                                    <RecordActions
+                                        record={record}
+                                        actions={actions}
+                                        canEdit={!record.builtIn}
+                                        canDelete={!record.builtIn}
+                                        onAssign={record.builtIn ? undefined : () => onAssign(record)}
+                                    />
+                                ),
+                            },
+                        ]}
+                    />
+                )}
+            </section>
             <ManagementDialogs
                 noun="Role"
                 actions={actions}
@@ -231,44 +262,80 @@ export function UserManagementUI({
     actions,
     companyOptions,
     roleOptions,
-    ...page
+    rows,
+    search,
+    loading,
+    error,
+    onRetry,
+    filter,
 }: PageProps<AdminUserRow, AdminUserInput> & {
+    filter: FilterBuilderProps
     companyOptions: { label: string; value: string }[]
     roleOptions: { label: string; value: string }[]
 }) {
     const [newAccountRole, setNewAccountRole] = useState<ManagedUser['role']>('user')
     return (
         <>
-            <ManagementPage
-                {...page}
-                showFooter
-                title="User Management"
-                description="Manage user accounts and company access."
-                noun="User"
-                onAdd={() => {
-                    setNewAccountRole('user')
-                    actions.setPanel({ kind: 'add' })
-                }}
-                columns={[
-                    { key: 'name', header: 'Name', render: (row) => row.name, enableSorting: false },
-                    { key: 'email', header: 'Email', render: (row) => row.email, enableSorting: false },
-                    { key: 'companyName', header: 'Company', render: (row) => row.companyName, enableSorting: false },
-                    { key: 'roleName', header: 'Workspace role', render: (row) => row.roleName, enableSorting: false },
-                    { key: 'status', header: 'Status', render: (row) => <StatusLabel status={row.statusLabel} />, enableSorting: false },
-                    {
-                        key: 'action',
-                        header: 'Action',
-                        render: (record) => (
-                            <RecordActions
-                                record={record}
-                                actions={actions}
-                                canEdit={record.role !== 'admin' || !!record.workspaceRoleId}
-                                canDelete={record.role !== 'admin' || !!record.workspaceRoleId}
-                            />
-                        ),
-                    },
-                ]}
-            />
+            <section className="flex min-w-0 flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                        <SearchInput
+                            value={search}
+                            aria-label="Search users"
+                            placeholder="Search users"
+                            className="h-11 max-w-sm flex-[1_1_12rem]"
+                        />
+                        <FilterBuilder {...filter} disabled={loading || error} />
+                    </div>
+                    <Button
+                        className="h-11 rounded-xl px-4"
+                        onClick={() => {
+                            setNewAccountRole('user')
+                            actions.setPanel({ kind: 'add' })
+                        }}
+                    >
+                        <Plus aria-hidden="true" /> Add User
+                    </Button>
+                </div>
+                {error ? (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 text-sm">
+                        <span>Unable to load users.</span>
+                        <Button variant="outline" onClick={onRetry}>
+                            Retry
+                        </Button>
+                    </div>
+                ) : (
+                    <DataTable
+                        data={rows}
+                        noun="users"
+                        loading={loading}
+                        columns={[
+                            { key: 'name', header: 'Name', render: (row) => row.name },
+                            { key: 'email', header: 'Email', render: (row) => row.email },
+                            { key: 'companyName', header: 'Company', render: (row) => row.companyName },
+                            { key: 'roleName', header: 'Workspace role', render: (row) => row.roleName },
+                            {
+                                key: 'statusLabel',
+                                header: 'Status',
+                                render: (row) => <StatusLabel status={row.statusLabel} />,
+                            },
+                            {
+                                key: 'action',
+                                header: 'Actions',
+                                className: 'whitespace-nowrap',
+                                render: (record) => (
+                                    <RecordActions
+                                        record={record}
+                                        actions={actions}
+                                        canEdit={record.role !== 'admin' || !!record.workspaceRoleId}
+                                        canDelete={record.role !== 'admin' || !!record.workspaceRoleId}
+                                    />
+                                ),
+                            },
+                        ]}
+                    />
+                )}
+            </section>
             <ManagementDialogs
                 noun="User"
                 actions={actions}

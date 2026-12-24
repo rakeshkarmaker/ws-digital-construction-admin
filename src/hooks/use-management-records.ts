@@ -4,16 +4,16 @@ import { toast } from 'sonner'
 
 type Panel<T> = { kind: 'add' } | { kind: 'view' | 'edit' | 'delete'; record: T }
 
-export function useManagementRecords<T extends { id: string }, Input extends { id: string } = T>(
+export function useManagementRecords<T extends { id: string }, TInput extends { id: string } = T>(
     queryKey: readonly string[],
     noun: string,
-    save: (record: Input) => Promise<unknown>,
+    save: (record: TInput) => Promise<unknown>,
     remove: (id: string) => Promise<unknown>,
 ) {
     const [panel, setPanel] = useState<Panel<T> | null>(null)
     const queryClient = useQueryClient()
     const mutation = useMutation({
-        mutationFn: async (record: Input | string) => (typeof record === 'string' ? remove(record) : save(record)),
+        mutationFn: async (record: TInput | string) => (typeof record === 'string' ? remove(record) : save(record)),
         onSuccess: (_result, record) => {
             setPanel(null)
             void queryClient.invalidateQueries({ queryKey })
@@ -26,7 +26,7 @@ export function useManagementRecords<T extends { id: string }, Input extends { i
         panel,
         setPanel,
         busy: mutation.isPending,
-        onSave: (record: Input) => mutation.mutate(record),
+        onSave: (record: TInput) => mutation.mutate(record),
         onDelete: (id: string) => mutation.mutate(id),
     }
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Copy, ExternalLink, Eye } from 'lucide-react'
 import { DataTable } from '@/components/shared/datatables/data-table'
-import { PageHeader } from '@/components/shared/overview/page-header'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { ConsultationRequest } from '@/types/consultation'
@@ -17,7 +16,6 @@ export function ConsultationsUI({ rows, loading, error, onRetry }: Props) {
     const [selected, setSelected] = useState<ConsultationRequest | null>(null)
     return (
         <div className="space-y-6">
-            <PageHeader title="Consultation Requests" description="Review and follow up on incoming consultation inquiries." />
             <DataTable
                 columns={[
                     { key: 'fullName', header: 'Full name', render: (row) => row.fullName },

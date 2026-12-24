@@ -61,37 +61,6 @@ function ProjectDetailsRoute() {
 
     return (
         <StaggerContainer className="flex w-full max-w-full flex-col gap-6 overflow-hidden pb-10">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Project Details</h1>
-                {project && (
-                    <div className="flex flex-wrap gap-2">
-                        {canEdit && (
-                            <Button
-                                variant="outline"
-                                disabled={remove.isPending}
-                                onClick={() => {
-                                    edit.reset()
-                                    setEditing(true)
-                                }}
-                            >
-                                Edit project
-                            </Button>
-                        )}
-                        {canDelete && (
-                            <TrashConfirm
-                                name={project.name}
-                                title="Delete project"
-                                description="Delete this project and all its scans, photos, notes, and documents for"
-                                onConfirm={() => remove.mutate()}
-                            >
-                                <Button variant="destructive" disabled={remove.isPending}>
-                                    Delete project
-                                </Button>
-                            </TrashConfirm>
-                        )}
-                    </div>
-                )}
-            </header>
             {query.isError && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border p-4">
                     <p className="text-sm">{query.error.message}</p>
@@ -112,15 +81,15 @@ function ProjectDetailsRoute() {
                             <Card className="overflow-hidden rounded-2xl border-border/60 bg-card shadow-sm">
                                 <CardContent className="grid gap-6 p-4 md:grid-cols-[minmax(240px,0.75fr)_minmax(0,1.25fr)] md:p-6">
                                     {project.image ? (
-                                        <img src={project.image} alt="" className="h-64 w-full rounded-xl object-cover md:h-full" />
+                                        <img src={project.image} alt="" className="aspect-video w-full self-center rounded-xl object-cover" />
                                     ) : (
-                                        <div className="grid min-h-48 place-items-center rounded-xl bg-muted text-muted-foreground">
+                                        <div className="grid aspect-video w-full place-items-center self-center rounded-xl bg-muted text-muted-foreground">
                                             <Building2 className="size-14" aria-hidden="true" />
                                         </div>
                                     )}
                                     <div className="flex flex-col justify-center">
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                                            <h2 className="text-2xl font-bold tracking-tight text-foreground">{project.name}</h2>
+                                            <h1 className="text-2xl font-bold tracking-tight text-foreground">{project.name}</h1>
                                             <Badge variant="outline">{project.status}</Badge>
                                         </div>
                                         {project.description && (
@@ -135,12 +104,40 @@ function ProjectDetailsRoute() {
                                             <DetailFact icon={CalendarDays} label="Start date" value={formatDate(project.startDate)} />
                                             <DetailFact icon={Clock3} label="End date" value={formatDate(project.endDate)} />
                                         </div>
+                                        {(canEdit || canDelete) && (
+                                            <div className="flex flex-wrap gap-2 mt-5">
+                                                {canEdit && (
+                                                    <Button
+                                                        variant="outline"
+                                                        disabled={remove.isPending}
+                                                        onClick={() => {
+                                                            edit.reset()
+                                                            setEditing(true)
+                                                        }}
+                                                    >
+                                                        Edit project
+                                                    </Button>
+                                                )}
+                                                {canDelete && (
+                                                    <TrashConfirm
+                                                        name={project.name}
+                                                        title="Delete project"
+                                                        description="Delete this project and all its scans, photos, notes, and documents for"
+                                                        onConfirm={() => remove.mutate()}
+                                                    >
+                                                        <Button variant="destructive" disabled={remove.isPending}>
+                                                            Delete project
+                                                        </Button>
+                                                    </TrashConfirm>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 </CardContent>
                             </Card>
                         </StaggerItem>
 
-                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             {resources.map(({ to, title, icon: Icon }) => (
                                 <Link
                                     key={to}

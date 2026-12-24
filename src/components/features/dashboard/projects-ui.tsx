@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ProjectStatusTab } from '@/types/dashboard'
-import { PROJECT_STATUSES, type ProjectSummary } from '@/types/project'
+import { PROJECT_STATUSES  } from '@/types/project'
+import type {ProjectSummary} from '@/types/project';
 
 export interface ProjectsUIProps {
     projects: ProjectSummary[]
@@ -73,17 +74,6 @@ export function ProjectsUI({
     )
     return (
         <StaggerContainer className="flex w-full max-w-full flex-col gap-7 overflow-hidden pb-10">
-            <header className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">All Projects</h1>
-                    <p className="mt-2 text-muted-foreground">Manage all registered projects and their activities.</p>
-                </div>
-                {onAdd && (
-                    <Button onClick={onAdd}>
-                        <Plus aria-hidden="true" /> Add project
-                    </Button>
-                )}
-            </header>
 
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
@@ -118,6 +108,11 @@ export function ProjectsUI({
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
+                {onAdd && (
+                    <Button onClick={onAdd}>
+                        <Plus aria-hidden="true" /> Add project
+                    </Button>
+                )}
             </div>
 
             {isError && (

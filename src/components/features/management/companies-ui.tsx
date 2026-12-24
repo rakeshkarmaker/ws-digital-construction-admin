@@ -1,14 +1,10 @@
+import { Plus } from 'lucide-react'
+import { DataTable } from '@/components/shared/datatables'
+import { FilterBuilder, SearchInput } from '@/components/shared/searching'
+import type { FilterBuilderProps } from '@/components/shared/searching'
 import type { Company, CompanyInput } from '@/types/company'
-import type { ComponentProps } from 'react'
-import {
-    ManagementDialogs,
-    ManagementPage,
-    RecordActions,
-    RecordField,
-    RecordStatusSelect,
-    RecordSubmit,
-    StatusLabel,
-} from './management-ui'
+import { Button } from '@/components/ui/button'
+import { ManagementDialogs, RecordActions, RecordField, RecordStatusSelect, RecordSubmit, StatusLabel } from './management-ui'
 import type { ManagementActions } from './management-ui'
 
 export function CompaniesUI({
@@ -16,8 +12,19 @@ export function CompaniesUI({
     canCreate,
     canEdit,
     canDelete,
-    ...page
-}: Omit<ComponentProps<typeof ManagementPage<Company>>, 'title' | 'description' | 'noun' | 'columns' | 'onAdd'> & {
+    rows,
+    search,
+    loading,
+    error,
+    onRetry,
+    filter,
+}: {
+    rows: Company[]
+    search: string
+    filter: FilterBuilderProps
+    loading: boolean
+    error: boolean
+    onRetry: () => void
     actions: ManagementActions<Company, CompanyInput & { id: string }>
     canCreate: boolean
     canEdit: boolean
@@ -25,26 +32,59 @@ export function CompaniesUI({
 }) {
     return (
         <>
-            <ManagementPage
-                {...page}
-                title="Companies Management"
-                description="Commercial Building"
-                noun="Company"
-                onAdd={canCreate ? () => actions.setPanel({ kind: 'add' }) : undefined}
-                columns={[
-                    { key: 'name', header: 'Company', render: (row) => row.name, enableSorting: false },
-                    { key: 'contact', header: 'Contact', render: (row) => row.contact, enableSorting: false },
-                    { key: 'email', header: 'Email', render: (row) => row.email, enableSorting: false },
-                    { key: 'location', header: 'Location', render: (row) => row.location, enableSorting: false },
-                    { key: 'projects', header: 'Projects', render: (row) => row.projects, enableSorting: false },
-                    { key: 'status', header: 'Status', render: (row) => <StatusLabel status={row.status} />, enableSorting: false },
-                    {
-                        key: 'action',
-                        header: 'Action',
-                        render: (record) => <RecordActions record={record} actions={actions} canEdit={canEdit} canDelete={canDelete} />,
-                    },
-                ]}
-            />
+            <section className="flex min-w-0 flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                        <SearchInput
+                            value={search}
+                            aria-label="Search companies"
+                            placeholder="Search companies"
+                            className="h-11 max-w-sm flex-[1_1_12rem]"
+                        />
+                        <FilterBuilder {...filter} disabled={loading || error} />
+                    </div>
+                    {canCreate && (
+                        <Button
+                            className="h-11 rounded-xl px-4"
+                            onClick={() => {
+                                actions.setPanel({ kind: 'add' })
+                            }}
+                        >
+                            <Plus aria-hidden="true" /> Add Company
+                        </Button>
+                    )}
+                </div>
+                {error ? (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 text-sm">
+                        <span>Unable to load companies.</span>
+                        <Button variant="outline" onClick={onRetry}>
+                            Retry
+                        </Button>
+                    </div>
+                ) : (
+                    <DataTable
+                        data={rows}
+                        noun="companies"
+                        loading={loading}
+                        columns={[
+                            { key: 'name', header: 'Company', render: (row) => row.name },
+                            { key: 'contact', header: 'Contact', render: (row) => row.contact },
+                            { key: 'email', header: 'Email', render: (row) => row.email },
+                            { key: 'location', header: 'Location', render: (row) => row.location },
+                            { key: 'projects', header: 'Projects', render: (row) => row.projects },
+                            { key: 'status', header: 'Status', render: (row) => <StatusLabel status={row.status} /> },
+                            {
+                                key: 'action',
+                                header: 'Actions',
+                                className: 'whitespace-nowrap',
+                                render: (record) => (
+                                    <RecordActions record={record} actions={actions} canEdit={canEdit} canDelete={canDelete} />
+                                ),
+                            },
+                        ]}
+                    />
+                )}
+            </section>
             <ManagementDialogs
                 noun="Company"
                 actions={actions}

@@ -218,15 +218,7 @@ export function ProjectDocumentationUI({
     const [limit, setLimit] = useState(20)
     return (
         <section className="w-full min-w-0 space-y-5 pb-10">
-            <header className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Project Documentation</h1>
-                {!loading && !error && (
-                    <span aria-live="polite" className="rounded-full bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary">
-                        {entries.length}
-                        <span className="sr-only"> entries</span>
-                    </span>
-                )}
-            </header>
+            <h1 className="sr-only">Project Documentation</h1>
             {post && !loading && !error && (
                 <div className="flex items-start gap-3 rounded-xl border bg-card p-4 sm:p-5">
                     <span className="hidden sm:block">

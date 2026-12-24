@@ -197,12 +197,12 @@ function Filter({
 }) {
     return (
         <label className="relative flex h-11 min-w-0 items-center rounded-lg border border-input bg-card focus-within:ring-2 focus-within:ring-ring">
-            <span className="pointer-events-none absolute left-3 hidden text-muted-foreground @min-[42rem]:block">{icon}</span>
+            <span className="pointer-events-none absolute left-3 hidden text-muted-foreground @min-[50rem]:block">{icon}</span>
             <select
                 value={value}
                 onChange={(event) => set(event.target.value)}
                 aria-label={label}
-                className="h-full w-full cursor-pointer appearance-none truncate rounded-lg bg-card pl-3 pr-8 text-sm font-medium outline-none @min-[42rem]:pl-9"
+                className="h-full w-full cursor-pointer appearance-none truncate rounded-lg bg-card pl-3 pr-8 text-sm font-medium outline-none @min-[50rem]:pl-9"
             >
                 {children}
             </select>
@@ -220,7 +220,7 @@ export function ProjectMedia({ projectId, items, kind, add, selectedId, loading,
     const [page, setPage] = useState(0)
     const [viewer, setViewer] = useState<string>()
     const opener = useRef<HTMLButtonElement | null>(null)
-    const heading = useRef<HTMLHeadingElement>(null)
+    const toolbar = useRef<HTMLDivElement>(null)
     const term = search.toLowerCase().trim()
     const months = [...new Set([...items.map((item) => taken(item).slice(0, 7)), month].filter(Boolean))].sort().reverse()
     const results = items
@@ -244,8 +244,8 @@ export function ProjectMedia({ projectId, items, kind, add, selectedId, loading,
 
     function changePage(offset: number) {
         setPage(start / pageSize + offset)
-        heading.current?.focus()
-        heading.current?.scrollIntoView({ block: 'start' })
+        toolbar.current?.focus()
+        toolbar.current?.scrollIntoView({ block: 'start' })
     }
     function move(offset: number) {
         const next = results[index + offset]
@@ -286,33 +286,15 @@ export function ProjectMedia({ projectId, items, kind, add, selectedId, loading,
 
     return (
         <section className="@container min-w-0 space-y-5 pb-8">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    <h1
-                        ref={heading}
-                        tabIndex={-1}
-                        className="scroll-mt-28 text-xl font-bold tracking-tight outline-none @min-[24rem]:text-2xl @min-[38rem]:text-3xl"
-                    >
-                        {photo ? 'Progress Photos' : '3D Scans'}
-                    </h1>
-                    {!loading && !error && (
-                        <span
-                            aria-live="polite"
-                            className="rounded-full bg-primary/10 px-2.5 py-1 text-sm font-semibold tabular-nums text-primary"
-                        >
-                            {results.length}
-                            <span className="sr-only"> {kind}</span>
-                        </span>
-                    )}
-                </div>
-                {add && (
-                    <Button className="h-11 px-4" aria-label={'Add ' + noun} onClick={add}>
-                        <Plus /> Add<span className="sr-only @min-[24rem]:not-sr-only">{noun}</span>
-                    </Button>
-                )}
-            </header>
-            <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative min-w-0 flex-[1_1_calc(100%-7rem)] @min-[42rem]:flex-[1_1_12rem]">
+            <h1 className="sr-only">{photo ? 'Progress Photos' : '3D Scans'}</h1>
+            <div
+                className="flex scroll-mt-28 flex-wrap items-center gap-2.5"
+                ref={toolbar}
+                tabIndex={-1}
+                role="group"
+                aria-label={kind + ' controls'}
+            >
+                <div className="relative min-w-0 flex-[1_1_calc(100%-13rem)] @min-[50rem]:flex-[1_1_12rem]">
                     <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" />
                     <Input
                         type="search"
@@ -326,7 +308,7 @@ export function ProjectMedia({ projectId, items, kind, add, selectedId, loading,
                         }}
                     />
                 </div>
-                <div className="order-last grid min-w-0 flex-[1_1_100%] grid-cols-2 @min-[42rem]:order-none gap-2 @min-[42rem]:flex-none @min-[42rem]:grid-cols-[11rem_10rem]">
+                <div className="order-last grid min-w-0 flex-[1_1_100%] grid-cols-2 @min-[50rem]:order-none gap-2 @min-[50rem]:flex-none @min-[50rem]:grid-cols-[11rem_10rem]">
                     <Filter
                         label="Filter by month"
                         value={month}
@@ -378,6 +360,11 @@ export function ProjectMedia({ projectId, items, kind, add, selectedId, loading,
                         </Button>
                     ))}
                 </div>
+                {add && (
+                    <Button className="h-11 px-4" aria-label={'Add ' + noun} onClick={add}>
+                        <Plus /> Add<span className="sr-only @min-[50rem]:not-sr-only">{noun}</span>
+                    </Button>
+                )}
             </div>
             {feedback ??
                 (!current.length ? (

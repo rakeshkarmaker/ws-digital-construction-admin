@@ -1,10 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { ChevronDown, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
-import { DataTable } from '@/components/shared/datatables'
-import type { DataTableColumn } from '@/components/shared/datatables'
-import { PageHeader } from '@/components/shared/overview'
-import { FilterBuilder, SearchInput } from '@/components/shared/searching'
-import type { FilterBuilderProps } from '@/components/shared/searching'
+import { Eye, Pencil, Trash2, UserPlus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -17,141 +12,56 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { useManagementRecords } from '@/hooks/use-management-records'
 
-export type ManagementActions<T extends { id: string }, Input extends { id: string } = T> = ReturnType<
-    typeof useManagementRecords<T, Input>
+export type ManagementActions<T extends { id: string }, TInput extends { id: string } = T> = ReturnType<
+    typeof useManagementRecords<T, TInput>
 >
-
-export function ManagementPage<T extends { id: string }>({
-    title,
-    description,
-    noun,
-    rows,
-    columns,
-    search,
-    filter,
-    loading,
-    error,
-    showFooter = false,
-    onRetry,
-    onAdd,
-}: {
-    title: string
-    description: string
-    noun: string
-    rows: T[]
-    columns: DataTableColumn<T>[]
-    search: string
-    filter?: FilterBuilderProps
-    loading: boolean
-    error: boolean
-    showFooter?: boolean
-    onRetry: () => void
-    onAdd?: () => void
-}) {
-    return (
-        <section className="flex min-w-0 flex-col gap-6">
-            <PageHeader title={title} description={description} />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-                    <SearchInput
-                        value={search}
-                        aria-label={`Search ${title.toLowerCase()}`}
-                        placeholder="Search"
-                        className="h-11 max-w-sm flex-[1_1_12rem]"
-                    />
-                    {filter && <FilterBuilder {...filter} disabled={loading || error} />}
-                </div>
-                {onAdd && (
-                    <Button className="h-11 rounded-xl px-4" onClick={onAdd}>
-                        <Plus aria-hidden="true" /> Add {noun}
-                    </Button>
-                )}
-            </div>
-            {error ? (
-                <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 text-sm">
-                    <span>Unable to load the list.</span>
-                    <Button variant="outline" onClick={onRetry}>
-                        Retry
-                    </Button>
-                </div>
-            ) : (
-                <DataTable
-                    data={rows}
-                    columns={columns}
-                    noun={noun === 'Company' ? 'companies' : `${noun.toLowerCase()}s`}
-                    loading={loading}
-                    headerVariant="muted"
-                    borderedColumns
-                    showFooter={showFooter}
-                    enableRowSelection={false}
-                    selectionMode="none"
-                    enableColumnVisibility={false}
-                    enableColumnReordering={false}
-                />
-            )}
-        </section>
-    )
-}
 
 export function RecordActions<T extends { id: string; name: string }>({
     record,
     actions,
-    menu = false,
     onAssign,
     canEdit = true,
     canDelete = true,
 }: {
     record: T
     actions: Pick<ManagementActions<T>, 'setPanel'>
-    menu?: boolean
     onAssign?: () => void
     canEdit?: boolean
     canDelete?: boolean
 }) {
-    if (menu) {
-        return (
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button aria-label={`Actions for ${record.name}`}>
-                        Action <ChevronDown aria-hidden="true" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => actions.setPanel({ kind: 'view', record })}>View</DropdownMenuItem>
-                    {onAssign && <DropdownMenuItem onSelect={onAssign}>Assign role</DropdownMenuItem>}
-                    {canEdit && <DropdownMenuItem onSelect={() => actions.setPanel({ kind: 'edit', record })}>Edit</DropdownMenuItem>}
-                    {canDelete && (
-                        <DropdownMenuItem variant="destructive" onSelect={() => actions.setPanel({ kind: 'delete', record })}>
-                            Delete
-                        </DropdownMenuItem>
-                    )}
-                </DropdownMenuContent>
-            </DropdownMenu>
-        )
-    }
-
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
             <Button
-                size="icon-sm"
-                variant="ghost"
-                className="rounded-full bg-primary/10 text-primary"
+                type="button"
+                variant="outline"
+                size="sm"
                 aria-label={`View ${record.name}`}
                 onClick={() => actions.setPanel({ kind: 'view', record })}
             >
-                <Eye aria-hidden="true" />
+                <Eye aria-hidden="true" /> View
             </Button>
+            {onAssign && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Assign role ${record.name}`}
+                    title="Assign role"
+                    onClick={onAssign}
+                >
+                    <UserPlus aria-hidden="true" />
+                </Button>
+            )}
             {canEdit && (
                 <Button
                     size="icon-sm"
                     variant="ghost"
-                    className="rounded-full bg-muted"
+                    type="button"
                     aria-label={`Edit ${record.name}`}
                     onClick={() => actions.setPanel({ kind: 'edit', record })}
                 >
@@ -162,7 +72,8 @@ export function RecordActions<T extends { id: string; name: string }>({
                 <Button
                     size="icon-sm"
                     variant="ghost"
-                    className="rounded-full bg-destructive/10 text-destructive"
+                    type="button"
+                    className="text-destructive"
                     aria-label={`Delete ${record.name}`}
                     onClick={() => actions.setPanel({ kind: 'delete', record })}
                 >
@@ -173,14 +84,14 @@ export function RecordActions<T extends { id: string; name: string }>({
     )
 }
 
-export function ManagementDialogs<T extends { id: string; name: string }, Input extends { id: string } = T>({
+export function ManagementDialogs<T extends { id: string; name: string }, TInput extends { id: string } = T>({
     noun,
     actions,
     details,
     editor,
 }: {
     noun: string
-    actions: ManagementActions<T, Input>
+    actions: ManagementActions<T, TInput>
     details: (record: T) => [string, ReactNode][]
     editor: (record?: T) => ReactNode
 }) {

@@ -273,21 +273,20 @@ export function ProjectResourcesPage({
             ) : (
                 <section className="grid gap-5">
                     <header className="flex flex-wrap items-center justify-between gap-3">
-                        <h1 className="text-3xl font-bold tracking-tight">{section.title}</h1>
+                        <h1 className="sr-only">{section.title}</h1>
+                        <Input
+                            className="max-w-sm"
+                            aria-label={'Search ' + section.title}
+                            placeholder="Search by name"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
                         {add && (
                             <Button onClick={add}>
                                 <Plus aria-hidden="true" /> Add {section.singular.toLowerCase()}
                             </Button>
                         )}
                     </header>
-
-                    <Input
-                        className="max-w-sm"
-                        aria-label={'Search ' + section.title}
-                        placeholder="Search by name"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
                     {query.isPending && (
                         <p role="status" className="text-sm text-muted-foreground">
                             Loading {section.title.toLowerCase()}.

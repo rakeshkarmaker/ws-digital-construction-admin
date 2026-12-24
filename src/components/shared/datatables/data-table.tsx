@@ -299,8 +299,8 @@ function DataTable<T extends RowData = any>({
     onSelectionChange,
     enableColumnVisibility = true,
     enableColumnReordering = true,
-    manualPagination = true,
-    manualSorting = true,
+    manualPagination = false,
+    manualSorting = false,
     manualFiltering = true,
     getRowId,
     onBulkDelete,
@@ -841,13 +841,13 @@ function DataTable<T extends RowData = any>({
                 <DataTableFooter
                     page={resolvedState.pagination.pageIndex + 1}
                     limit={resolvedState.pagination.pageSize}
-                    total={total}
+                    total={manualPagination ? total : data.length}
                     onPageChange={(page) => {
-                        mergeSearch({ page })
+                        if (manualPagination) mergeSearch({ page })
                         updateState({ pagination: { ...resolvedState.pagination, pageIndex: page - 1 } })
                     }}
                     onLimitChange={(limit) => {
-                        mergeSearch({ page: 1, limit })
+                        if (manualPagination) mergeSearch({ page: 1, limit })
                         updateState({ pagination: { ...resolvedState.pagination, pageIndex: 0, pageSize: limit } })
                     }}
                     limitOptions={limitOptions}

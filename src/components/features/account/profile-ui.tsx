@@ -187,7 +187,6 @@ export function ProfileUI({ user, actions }: { user: AdminUser; actions?: Profil
 
     return (
         <div className="flex w-full flex-col gap-6">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Profile</h1>
             <div className="w-full max-w-2xl rounded-xl border border-border/80 bg-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-center gap-4 border-b border-border pb-5">
                     <Avatar className="size-16">
